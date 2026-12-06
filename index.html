@@ -595,36 +595,67 @@
       box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.18);
     }
 
-    .shake-cup {
+    .shake-cup-wrap {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 18px;
-      background: rgba(12, 26, 20, 0.85);
-      border: 2px solid var(--accent);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      gap: 6px;
       pointer-events: none;
       will-change: transform;
+      transition: transform 0.05s linear;
     }
-    .shake-cup-dice {
+    .leather-cup {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 35%, #2a180d 0%, #160c06 62%, #0a0502 100%);
+      border: 8px solid #6b3e22;
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.58),
+        inset 0 8px 18px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(245, 194, 128, 0.28);
       display: flex;
-      gap: 6px;
-      font-size: 1.5rem;
-    }
-    .shake-meter {
-      width: 160px;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 3px;
+      padding: 12px;
       overflow: hidden;
     }
-    .shake-meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #10b981);
-      transition: width 0.06s linear;
+    .leather-cup::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(245, 200, 140, 0.25);
+      pointer-events: none;
+    }
+    .cup-die {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #ffffff 0%, #e9e0cd 100%);
+      border: 1.5px solid #cbbda0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #1c222b;
+      transition: transform 0.06s ease-out;
+    }
+    .cup-die.is-worm {
+      color: #dc2626;
+    }
+    .shake-cup-caption {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      letter-spacing: 0.02em;
     }
     .shake-hint-pill {
       font-size: 0.76rem;
@@ -2413,11 +2444,14 @@
 
       diceTableZoneEl.classList.add('shaking');
       const count = gameState.turn.remainingDice;
+      const cupDiceHtml = Array.from({ length: count }, () => {
+        const f = randomFace();
+        return `<div class="cup-die ${f === 'W' ? 'is-worm' : ''}">${f === 'W' ? wormSvg(15, '#dc2626') : f}</div>`;
+      }).join('');
       document.getElementById('rolledDiceRow').innerHTML = `
-        <div id="shakeCup" class="shake-cup">
-          <div class="shake-cup-dice">${'🎲'.repeat(Math.min(count, 4))} <span style="font-size:0.95rem; font-weight:800;">×${count}</span></div>
-          <div style="font-size:0.82rem; font-weight:700; color:#fde68a;">Shake left/right or up/down, then release!</div>
-          <div class="shake-meter"><div id="shakeMeterFill" class="shake-meter-fill"></div></div>
+        <div id="shakeCup" class="shake-cup-wrap">
+          <div class="leather-cup">${cupDiceHtml}</div>
+          <div class="shake-cup-caption">Shake &amp; release to toss ${count} ${count === 1 ? 'die' : 'dice'}</div>
         </div>`;
     });
 
@@ -2440,19 +2474,29 @@
 
         // Bonus rattle when reversing direction (left-right or up-down shake)
         const reversed = (dx * shakeState.prevDx < -4) || (dy * shakeState.prevDy < -4);
-        shakeState.energy = Math.min(100, shakeState.energy + dist * 0.35 + (reversed ? 14 : 0));
         shakeState.prevDx = dx;
         shakeState.prevDy = dy;
 
         const cup = document.getElementById('shakeCup');
         if (cup) {
-          const offsetX = Math.max(-36, Math.min(36, dx * 1.4));
-          const offsetY = Math.max(-24, Math.min(24, dy * 1.4));
-          const rot = Math.max(-18, Math.min(18, dx * 0.7));
+          const offsetX = Math.max(-44, Math.min(44, dx * 1.6));
+          const offsetY = Math.max(-28, Math.min(28, dy * 1.6));
+          const rot = Math.max(-22, Math.min(22, dx * 0.85));
           cup.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${rot}deg)`;
+
+          // Jostle & tumble the dice visibly inside the leather cup
+          cup.querySelectorAll('.cup-die').forEach((d) => {
+            const jx = (Math.random() - 0.5) * 10;
+            const jy = (Math.random() - 0.5) * 10;
+            const jrot = (Math.random() - 0.5) * 90;
+            d.style.transform = `translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${jrot.toFixed(0)}deg)`;
+            if (reversed || dist > 14) {
+              const f = randomFace();
+              d.classList.toggle('is-worm', f === 'W');
+              d.innerHTML = f === 'W' ? wormSvg(15, '#dc2626') : f;
+            }
+          });
         }
-        const fill = document.getElementById('shakeMeterFill');
-        if (fill) fill.style.width = `${Math.round(shakeState.energy)}%`;
 
         if ((reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
           sfx.rattle();
