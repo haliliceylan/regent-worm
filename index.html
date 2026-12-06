@@ -703,6 +703,14 @@
     .cup-die.is-worm {
       color: #dc2626;
     }
+    .shake-cup-wrap.cancelling .leather-cup {
+      border-color: #ef4444;
+      opacity: 0.65;
+      filter: grayscale(0.4);
+    }
+    .shake-cup-wrap.cancelling .shake-cup-caption {
+      color: #fca5a5;
+    }
     .shake-cup-caption {
       font-size: 0.78rem;
       font-weight: 800;
@@ -1648,6 +1656,7 @@
       prevDy: 0,
       totalDist: 0,
       reversals: 0,
+      outsideCancel: false,
       hash: 2166136261,
       lastRattleAt: 0,
       lastNetShakeAt: 0
@@ -2693,7 +2702,44 @@
       return (shakeState.totalDist >= 85 && shakeState.reversals >= 1) || shakeState.totalDist >= 165;
     }
 
+    function cancelShake() {
+      if (!shakeState.active) return;
+      const pid = shakeState.pointerId;
+      shakeState.active = false;
+      shakeState.outsideCancel = false;
+      diceTableZoneEl.classList.remove('shaking');
+      try { if (pid !== null) diceTableZoneEl.releasePointerCapture(pid); } catch (_) {}
+      hideCupOverlay();
+      if (net.active && net.sendShake) {
+        net.sendShake({ active: false });
+      }
+      showToast('Roll cancelled');
+    }
+
+    function isPointerOutsideZone(e) {
+      const r = diceTableZoneEl.getBoundingClientRect();
+      const pad = 28;
+      return e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad;
+    }
+
+    // Right-click or Escape while shaking cancels immediately
+    window.addEventListener('contextmenu', (e) => {
+      if (shakeState.active) {
+        e.preventDefault();
+        cancelShake();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && shakeState.active) cancelShake();
+    });
+
     diceTableZoneEl.addEventListener('pointerdown', (e) => {
+      if (e.button === 2 && shakeState.active) {
+        e.preventDefault();
+        cancelShake();
+        return;
+      }
+      if (e.button !== 0) return;
       if (!canShakeNow()) return;
       // Only start shaking when grabbing the leather cup handle (lets rest of table scroll freely on mobile!)
       if (!e.target.closest('#cupGrabHandle')) return;
@@ -2714,13 +2760,14 @@
       shakeState.prevDy = 0;
       shakeState.totalDist = 0;
       shakeState.reversals = 0;
+      shakeState.outsideCancel = false;
       shakeState.hash = (2166136261 ^ Math.round(e.clientX * 13) ^ Math.round(e.clientY * 29) ^ (Date.now() & 0xffff)) >>> 0;
       shakeState.lastRattleAt = 0;
       shakeState.lastNetShakeAt = 0;
 
       diceTableZoneEl.classList.add('shaking');
       const count = gameState.turn.remainingDice;
-      renderLiveCup(count, 'Shake back & forth to roll…', shakeState.cupX, shakeState.cupY, 0, false);
+      renderLiveCup(count, 'Shake back & forth to roll… (Right-click or drag out to cancel)', shakeState.cupX, shakeState.cupY, 0, false);
 
       if (net.active && net.sendShake) {
         net.sendShake({ active: true, x: shakeState.cupX, y: shakeState.cupY, rot: 0, count, rattle: false });
@@ -2735,6 +2782,9 @@
       const dy = e.clientY - shakeState.lastY;
       const dist = Math.hypot(dx, dy);
 
+      const outside = isPointerOutsideZone(e);
+      shakeState.outsideCancel = outside;
+
       if (dist > 1.5) {
         mixEntropy(Math.round(dx * 10));
         mixEntropy(Math.round(dy * 10));
@@ -2742,10 +2792,10 @@
 
         shakeState.vx = dx / dt;
         shakeState.vy = dy / dt;
-        shakeState.totalDist += dist;
+        if (!outside) shakeState.totalDist += dist;
 
         const reversed = (dx * shakeState.prevDx < -4) || (dy * shakeState.prevDy < -4);
-        if (reversed) shakeState.reversals += 1;
+        if (reversed && !outside) shakeState.reversals += 1;
         shakeState.prevDx = dx;
         shakeState.prevDy = dy;
 
@@ -2756,13 +2806,18 @@
         shakeState.cupY = Math.round(Math.max(-44, Math.min(54, relY * 0.55)));
         shakeState.cupRot = Math.round(Math.max(-26, Math.min(26, dx * 0.9)));
 
-        const shouldJostle = reversed || dist > 10;
+        const shouldJostle = !outside && (reversed || dist > 10);
         const count = gameState.turn.remainingDice;
         const armed = isShakeArmed();
-        const cap = armed ? `Release to toss ${count} ${count === 1 ? 'die' : 'dice'}! ✓` : 'Keep shaking back & forth…';
+        const cap = outside
+          ? '✕ Release here to cancel'
+          : (armed ? `Release to toss ${count} ${count === 1 ? 'die' : 'dice'}! ✓` : 'Keep shaking back & forth…');
         renderLiveCup(count, cap, shakeState.cupX, shakeState.cupY, shakeState.cupRot, shouldJostle);
 
-        if ((reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
+        const cupWrap = document.getElementById('shakeCup');
+        if (cupWrap) cupWrap.classList.toggle('cancelling', outside);
+
+        if (!outside && (reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
           sfx.rattle();
           shakeState.lastRattleAt = now;
         }
@@ -2770,7 +2825,7 @@
         if (net.active && net.sendShake && now - shakeState.lastNetShakeAt > 55) {
           shakeState.lastNetShakeAt = now;
           net.sendShake({
-            active: true,
+            active: !outside,
             x: shakeState.cupX,
             y: shakeState.cupY,
             rot: shakeState.cupRot,
@@ -2787,7 +2842,9 @@
 
     function finishShake(e) {
       if (!shakeState.active || e.pointerId !== shakeState.pointerId) return;
+      const outside = shakeState.outsideCancel || isPointerOutsideZone(e);
       shakeState.active = false;
+      shakeState.outsideCancel = false;
       diceTableZoneEl.classList.remove('shaking');
       try { diceTableZoneEl.releasePointerCapture(e.pointerId); } catch (_) {}
 
@@ -2795,9 +2852,10 @@
         net.sendShake({ active: false });
       }
 
-      // Cancel cleanly if user didn't actually shake (prevents accidental tap/scroll rolls)
-      if (!isShakeArmed()) {
+      // Cancel cleanly if dragged outside the dice zone OR didn't actually shake
+      if (outside || !isShakeArmed()) {
         hideCupOverlay();
+        if (outside) showToast('Roll cancelled');
         return;
       }
 
