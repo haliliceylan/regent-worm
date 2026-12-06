@@ -403,6 +403,11 @@
       animation: stealPulse 1.25s infinite;
     }
     .seat-card.stealable:hover { transform: translateY(-3px) scale(1.02); }
+    .seat-card.can-target { cursor: pointer; }
+    .seat-card.emote-targeted {
+      border-color: rgba(147, 197, 253, 0.85);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.32);
+    }
 
     @keyframes stealPulse {
       0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); }
@@ -974,6 +979,139 @@
       text-align: center;
     }
 
+    /* Emote Overlay, Bubbles & Thrown Emojis */
+    .emote-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .emote-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      animation: emoteBubblePop 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+    .emote-bubble .emote-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .emote-bubble.taunt {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: linear-gradient(135deg, rgba(30, 20, 12, 0.96), rgba(15, 23, 42, 0.96));
+    }
+    @keyframes emoteBubblePop {
+      0% { opacity: 0; transform: translate(-50%, -65%) scale(0.45); }
+      12% { opacity: 1; transform: translate(-50%, -108%) scale(1.08); }
+      20% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -108%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -132%) scale(0.88); }
+    }
+    .flying-emote {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      will-change: transform, opacity;
+      z-index: 42;
+    }
+    .emote-impact {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      animation: emoteImpactPop 0.9s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+      z-index: 41;
+    }
+    @keyframes emoteImpactPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75) rotate(-10deg); }
+      30% { opacity: 1; transform: translate(-50%, -62%) scale(1.38) rotate(10deg); }
+      60% { opacity: 1; transform: translate(-50%, -55%) scale(1.05) rotate(-4deg); }
+      100% { opacity: 0; transform: translate(-50%, -95%) scale(0.85) rotate(0deg); }
+    }
+
+    /* Emoji Reaction Bar below table */
+    .emote-bar {
+      background: rgba(15, 20, 26, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .emote-buttons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .emote-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .emote-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(245, 158, 11, 0.55);
+      transform: translateY(-2px) scale(1.08);
+    }
+    .emote-btn:active { transform: scale(0.92); }
+    .emote-targets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .emote-target-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .target-pill {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .target-pill:hover { color: var(--text); background: rgba(255, 255, 255, 0.13); }
+    .target-pill.active {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: rgba(96, 165, 250, 0.7);
+      color: #dbeafe;
+    }
+
     /* Compact Activity Log below table */
     .log-bar {
       background: rgba(15, 20, 26, 0.72);
@@ -1147,6 +1285,7 @@
             </select>
           </div>
         </div>
+        <div id="soloBotsList" class="player-list"></div>
         <button id="startSoloBtn" class="btn btn-primary">Play Solo vs Bots</button>
       </div>
 
@@ -1165,6 +1304,9 @@
     <section id="gameScreen" class="table-scene hidden">
       <div class="table-frame">
         <div class="table-felt">
+          <!-- Floating Emote & Thrown Emoji Layer -->
+          <div id="emoteLayer" class="emote-layer"></div>
+
           <!-- Opponents seated across the top of the table -->
           <div id="opponentsRail" class="opponents-rail"></div>
 
@@ -1207,6 +1349,12 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Emoji Reaction & Throw Bar -->
+      <div id="emoteBar" class="emote-bar">
+        <div id="emoteButtons" class="emote-buttons"></div>
+        <div id="emoteTargets" class="emote-targets"></div>
       </div>
 
       <!-- Compact Activity Log -->
@@ -1252,6 +1400,48 @@
     const FACES = [1, 2, 3, 4, 5, 'W'];
     const PLAYER_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4'];
     const BOT_NAMES = ['Pip', 'Barnaby', 'Ziggy', 'Milo', 'Noodle', 'Sprout'];
+    const EMOTE_LIST = ['😈', '😂', '😡', '😱', '👏', '🔥', '💀', '🍅', '🪱'];
+    const BOT_TAUNTS = {
+      steal: [
+        { emoji: '😈', text: 'Yoink!' },
+        { emoji: '😜', text: 'Mine now!' },
+        { emoji: '🤣', text: 'Too easy!' },
+        { emoji: '💅', text: 'Thanks!' },
+        { emoji: '👋', text: 'Bye tile!' },
+        { emoji: '😏', text: 'I’ll take that!' }
+      ],
+      stolenFrom: [
+        { emoji: '😡', text: 'Hey!' },
+        { emoji: '😤', text: 'Rude!' },
+        { emoji: '😭', text: 'My worms!' },
+        { emoji: '🤬', text: 'Payback time!' },
+        { emoji: '🍅', text: 'Booo!' }
+      ],
+      botBust: [
+        { emoji: '💀', text: 'Bruh...' },
+        { emoji: '😭', text: 'Pain' },
+        { emoji: '🫠', text: 'Oops' }
+      ],
+      otherBust: [
+        { emoji: '😂', text: 'Rip!' },
+        { emoji: '😈', text: 'Hehe' },
+        { emoji: '🍿', text: 'Oof' }
+      ],
+      bigClaim: [
+        { emoji: '🔥', text: 'Ez!' },
+        { emoji: '😎', text: 'Big worms!' },
+        { emoji: '🪱', text: 'Feast!' }
+      ],
+      retaliate: [
+        { emoji: '😜', text: '' },
+        { emoji: '😡', text: '' },
+        { emoji: '😂', text: '' },
+        { emoji: '😈', text: '' },
+        { emoji: '🍅', text: '' },
+        { emoji: '🫡', text: '' }
+      ]
+    };
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
     const wormCountForTile = (val) => {
       if (val <= 24) return 1;
@@ -1340,6 +1530,14 @@
       },
       win: () => {
         [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.09, i * 0.1));
+      },
+      emote: () => {
+        playTone(620, 0.07, 'sine', 0.06, 0);
+        playTone(840, 0.08, 'sine', 0.05, 0.05);
+      },
+      throwEmote: () => {
+        playTone(420, 0.08, 'triangle', 0.06, 0);
+        playTone(720, 0.09, 'sine', 0.06, 0.07);
       }
     };
 
@@ -1716,6 +1914,10 @@
       }
     });
 
+    let selectedEmoteTargetId = null; // null = broadcast to everyone
+    let lastEmoteSentAt = 0;
+    let botEmoteTimers = [];
+
     const net = {
       active: false,
       isHost: false,
@@ -1729,13 +1931,16 @@
       sendLobby: null,
       sendAct: null,
       sendHello: null,
-      sendShake: null
+      sendShake: null,
+      sendEmote: null
     };
 
     let localSetupPlayers = [
       { id: 'p1', name: 'Player 1', isBot: false },
       { id: 'p2', name: 'Player 2', isBot: false }
     ];
+    let soloBotNames = [...BOT_NAMES];
+    let lobbyNameBroadcastTimer = null;
 
     function showToast(msg) {
       const existing = document.querySelector('.toast');
@@ -1773,6 +1978,7 @@
         const [sendAct, onAct] = room.makeAction('act');
         const [sendHello, onHello] = room.makeAction('hello');
         const [sendShake, onShake] = room.makeAction('shake');
+        const [sendEmote, onEmote] = room.makeAction('emote');
 
         net.active = true;
         net.isHost = asHost;
@@ -1786,6 +1992,7 @@
         net.sendAct = sendAct;
         net.sendHello = sendHello;
         net.sendShake = sendShake;
+        net.sendEmote = sendEmote;
         net.lobbyPlayers = restoredLobby && restoredLobby.length
           ? restoredLobby
           : (asHost ? [{ id: myClientId, name, isBot: false }] : []);
@@ -1885,6 +2092,18 @@
           renderLiveCup(data.count || gameState.turn.remainingDice, `${activePlayer.name} is shaking…`, x, y, rot, !!data.rattle);
         });
 
+        onEmote((data) => {
+          if (!gameState || !data || !data.emoji) return;
+          showEmoteAnimation(data);
+          // If host and a human threw an emoji at a bot, let the bot react back!
+          if (net.isHost && data.toId && data.fromId !== data.toId) {
+            const targetBot = gameState.players.find((p) => p.id === data.toId && p.isBot);
+            if (targetBot && Math.random() < 0.65) {
+              scheduleBotEmote(targetBot.id, data.fromId, pickRandom(BOT_TAUNTS.retaliate), 750);
+            }
+          }
+        });
+
         document.getElementById('onlineJoinView').classList.add('hidden');
         document.getElementById('onlineWaitingView').classList.remove('hidden');
         document.getElementById('displayRoomCode').textContent = cleanCode;
@@ -1942,6 +2161,7 @@
       net.roomCode = '';
       net.hostId = '';
       net.lobbyPlayers = [];
+      net.sendEmote = null;
       if (resetUrl) {
         const url = new URL(window.location.href);
         url.searchParams.delete('room');
@@ -2004,6 +2224,10 @@
 
       let result = false;
       let animateRoll = false;
+      const actorIdx = gameState.currentPlayerIdx;
+      const actor = gameState.players[actorIdx];
+      let claimedTile = null;
+      let victim = null;
 
       if (action.type === 'roll') {
         result = doRoll(gameState, action.throwData || null);
@@ -2016,9 +2240,11 @@
           clearTimeout(bustPauseTimer);
           bustPauseTimer = setTimeout(() => {
             if (!gameState || gameState.turn.phase !== 'bust_pause') return;
+            const buster = gameState.players[gameState.currentPlayerIdx];
             applyBust(gameState, 'no new faces rolled');
             broadcastState();
             renderGame(false);
+            triggerBotReaction('bust', buster, null);
             scheduleBotIfNeeded();
           }, 1550);
           return;
@@ -2028,9 +2254,11 @@
         if (result === 'picked') sfx.pick();
         else if (result === 'busted') sfx.bust();
       } else if (action.type === 'claim') {
+        claimedTile = getClaimOptions(gameState).grillTile;
         result = doClaimGrill(gameState);
         if (result === 'claimed') sfx.claim();
       } else if (action.type === 'steal') {
+        victim = gameState.players[action.targetPlayerIdx] || null;
         result = doSteal(gameState, action.targetPlayerIdx);
         if (result === 'stolen') sfx.steal();
       }
@@ -2040,7 +2268,248 @@
 
       broadcastState();
       renderGame(animateRoll);
+
+      if (result === 'stolen') {
+        triggerBotReaction('steal', actor, victim);
+      } else if (result === 'busted') {
+        triggerBotReaction('bust', actor, null);
+      } else if (result === 'claimed' && claimedTile !== null && wormCountForTile(claimedTile) >= 3) {
+        triggerBotReaction('bigClaim', actor, null);
+      }
+
       scheduleBotIfNeeded();
+    }
+
+    /* ============================================================
+       EMOJIS, THROWN REACTIONS & BOT TAUNTS
+    ============================================================ */
+    function clearBotEmoteTimers() {
+      botEmoteTimers.forEach((t) => clearTimeout(t));
+      botEmoteTimers = [];
+    }
+
+    function clearEmoteLayer() {
+      const layer = document.getElementById('emoteLayer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function getSeatAnchor(playerId) {
+      const felt = document.querySelector('.table-felt');
+      if (!felt) return null;
+      const feltRect = felt.getBoundingClientRect();
+      const seatCard = document.querySelector(`.seat-card[data-player-id="${CSS.escape(playerId)}"]`);
+      if (seatCard) {
+        const r = seatCard.getBoundingClientRect();
+        return {
+          x: r.left - feltRect.left + r.width / 2,
+          y: r.top - feltRect.top + r.height / 2,
+          bubbleY: Math.min(feltRect.height - 20, r.bottom - feltRect.top + 34),
+          isBottom: false
+        };
+      }
+      const bottomDock = document.getElementById('bottomSeatDock');
+      if (bottomDock && bottomDock.dataset.playerId === playerId) {
+        const summary = document.getElementById('mySeatSummary') || bottomDock;
+        const r = summary.getBoundingClientRect();
+        return {
+          x: r.left - feltRect.left + r.width / 2,
+          y: r.top - feltRect.top + r.height / 2,
+          bubbleY: Math.max(46, r.top - feltRect.top - 8),
+          isBottom: true
+        };
+      }
+      return {
+        x: feltRect.width / 2,
+        y: feltRect.height / 2,
+        bubbleY: feltRect.height / 2,
+        isBottom: false
+      };
+    }
+
+    function spawnEmoteBubble(anchor, emoji, text = '', isTaunt = false) {
+      const layer = document.getElementById('emoteLayer');
+      if (!layer || !anchor) return;
+      const feltRect = layer.getBoundingClientRect();
+      const clampedX = Math.max(76, Math.min(feltRect.width - 76, anchor.x));
+      const bubble = document.createElement('div');
+      bubble.className = `emote-bubble ${isTaunt ? 'taunt' : ''}`;
+      bubble.style.left = `${Math.round(clampedX)}px`;
+      bubble.style.top = `${Math.round(anchor.bubbleY)}px`;
+      bubble.innerHTML = `<span class="emote-icon">${escapeHtml(emoji)}</span>${text ? `<span>${escapeHtml(text)}</span>` : ''}`;
+      layer.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 2650);
+    }
+
+    function spawnThrownEmoji(fromAnchor, toAnchor, emoji) {
+      const layer = document.getElementById('emoteLayer');
+      if (!layer || !fromAnchor || !toAnchor) return;
+      const el = document.createElement('div');
+      el.className = 'flying-emote';
+      el.textContent = emoji;
+      layer.appendChild(el);
+
+      const startX = fromAnchor.x;
+      const startY = fromAnchor.y;
+      const endX = toAnchor.x;
+      const endY = toAnchor.y;
+      const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 44;
+      const midY = Math.min(startY, endY) - 65;
+      const spinDir = endX >= startX ? 1 : -1;
+      const duration = 500;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const inv = 1 - t;
+        const x = inv * inv * startX + 2 * inv * t * midX + t * t * endX;
+        const y = inv * inv * startY + 2 * inv * t * midY + t * t * endY;
+        const rot = spinDir * t * 380;
+        const scale = 0.85 + Math.sin(t * Math.PI) * 0.45;
+        el.style.transform = `translate(${x - 16}px, ${y - 16}px) rotate(${rot.toFixed(0)}deg) scale(${scale.toFixed(2)})`;
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.remove();
+          const impact = document.createElement('div');
+          impact.className = 'emote-impact';
+          impact.textContent = emoji;
+          impact.style.left = `${Math.round(endX)}px`;
+          impact.style.top = `${Math.round(endY)}px`;
+          layer.appendChild(impact);
+          setTimeout(() => impact.remove(), 920);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function showEmoteAnimation(data) {
+      if (!gameState || !data || !data.emoji) return;
+      const fromAnchor = getSeatAnchor(data.fromId);
+      if (!fromAnchor) return;
+      const isTargeted = data.toId && data.toId !== data.fromId;
+      if (isTargeted) {
+        const toAnchor = getSeatAnchor(data.toId);
+        sfx.throwEmote();
+        spawnThrownEmoji(fromAnchor, toAnchor, data.emoji);
+        if (data.text) {
+          spawnEmoteBubble(fromAnchor, data.emoji, data.text, true);
+        }
+      } else {
+        sfx.emote();
+        spawnEmoteBubble(fromAnchor, data.emoji, data.text || '', !!data.text);
+      }
+    }
+
+    function emitEmote({ fromId, toId = null, emoji, text = '' }) {
+      if (!gameState) return;
+      const payload = { fromId, toId, emoji, text };
+      showEmoteAnimation(payload);
+      if (net.active && net.sendEmote) {
+        net.sendEmote(payload);
+      }
+    }
+
+    function scheduleBotEmote(fromId, toId, taunt, delayMs = 400) {
+      const timer = setTimeout(() => {
+        if (!gameState) return;
+        emitEmote({ fromId, toId, emoji: taunt.emoji, text: taunt.text || '' });
+      }, delayMs);
+      botEmoteTimers.push(timer);
+    }
+
+    function triggerBotReaction(kind, actor, victim) {
+      if (!gameState) return;
+      if (gameState.mode === 'online' && !net.isHost) return;
+
+      if (kind === 'steal') {
+        if (actor && actor.isBot && victim) {
+          scheduleBotEmote(actor.id, victim.id, pickRandom(BOT_TAUNTS.steal), 320);
+        }
+        if (victim && victim.isBot && actor) {
+          scheduleBotEmote(victim.id, actor.id, pickRandom(BOT_TAUNTS.stolenFrom), actor.isBot ? 980 : 450);
+        }
+      } else if (kind === 'bust' && actor) {
+        if (actor.isBot) {
+          if (Math.random() < 0.72) {
+            scheduleBotEmote(actor.id, null, pickRandom(BOT_TAUNTS.botBust), 320);
+          }
+        } else {
+          const bots = gameState.players.filter((p) => p.isBot);
+          if (bots.length > 0 && Math.random() < 0.5) {
+            const heckler = pickRandom(bots);
+            scheduleBotEmote(heckler.id, actor.id, pickRandom(BOT_TAUNTS.otherBust), 480);
+          }
+        }
+      } else if (kind === 'bigClaim' && actor && actor.isBot) {
+        if (Math.random() < 0.65) {
+          scheduleBotEmote(actor.id, null, pickRandom(BOT_TAUNTS.bigClaim), 360);
+        }
+      }
+    }
+
+    function sendMyEmote(emoji) {
+      if (!gameState) return;
+      const now = Date.now();
+      if (now - lastEmoteSentAt < 350) return;
+      lastEmoteSentAt = now;
+
+      const bottomIdx = getBottomSeatIndex();
+      const me = gameState.players[bottomIdx];
+      if (!me) return;
+
+      const validTarget = selectedEmoteTargetId && gameState.players.some((p) => p.id === selectedEmoteTargetId && p.id !== me.id)
+        ? selectedEmoteTargetId
+        : null;
+
+      emitEmote({ fromId: me.id, toId: validTarget, emoji, text: '' });
+
+      // In local/solo or as host online, targeted bot may clap back!
+      if (validTarget && (gameState.mode !== 'online' || net.isHost)) {
+        const targetBot = gameState.players.find((p) => p.id === validTarget && p.isBot);
+        if (targetBot && Math.random() < 0.65) {
+          scheduleBotEmote(targetBot.id, me.id, pickRandom(BOT_TAUNTS.retaliate), 750);
+        }
+      }
+    }
+
+    function renderEmoteBar() {
+      const btnsEl = document.getElementById('emoteButtons');
+      const targetsEl = document.getElementById('emoteTargets');
+      if (!btnsEl || !targetsEl || !gameState) return;
+
+      if (!btnsEl.dataset.ready) {
+        btnsEl.innerHTML = EMOTE_LIST.map((em) => `<button class="emote-btn" data-emote="${em}" title="Send ${em}">${em}</button>`).join('');
+        btnsEl.querySelectorAll('[data-emote]').forEach((btn) => {
+          btn.addEventListener('click', () => sendMyEmote(btn.dataset.emote));
+        });
+        btnsEl.dataset.ready = '1';
+      }
+
+      const bottomIdx = getBottomSeatIndex();
+      const me = gameState.players[bottomIdx];
+      const others = gameState.players.filter((p) => p.id !== me?.id);
+      if (selectedEmoteTargetId && !others.some((p) => p.id === selectedEmoteTargetId)) {
+        selectedEmoteTargetId = null;
+      }
+
+      targetsEl.innerHTML = `
+        <span class="emote-target-label">To:</span>
+        <button class="target-pill ${selectedEmoteTargetId === null ? 'active' : ''}" data-emote-target="">All</button>
+        ${others.map((p) => `
+          <button class="target-pill ${selectedEmoteTargetId === p.id ? 'active' : ''}" data-emote-target="${escapeHtml(p.id)}">
+            ${escapeHtml(p.name)}${p.isBot ? ' 🤖' : ''}
+          </button>`).join('')}
+      `;
+
+      targetsEl.querySelectorAll('[data-emote-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedEmoteTargetId = btn.dataset.emoteTarget || null;
+          renderEmoteBar();
+          document.querySelectorAll('.seat-card[data-player-id]').forEach((card) => {
+            card.classList.toggle('emote-targeted', card.dataset.playerId === selectedEmoteTargetId);
+          });
+        });
+      });
     }
 
     function scheduleBotIfNeeded() {
@@ -2220,8 +2689,9 @@
               </div>`
             : `<div class="empty-stack">No<br>tiles</div>`;
 
+          const isTargeted = selectedEmoteTargetId === p.id;
           return `
-            <div class="seat-card ${isTurn ? 'active-turn' : ''} ${isStealable ? 'stealable' : ''}" ${isStealable ? `data-steal="${idx}"` : ''}>
+            <div class="seat-card ${isTurn ? 'active-turn' : ''} ${isStealable ? 'stealable' : 'can-target'} ${isTargeted ? 'emote-targeted' : ''}" data-player-id="${escapeHtml(p.id)}" ${isStealable ? `data-steal="${idx}"` : ''} title="${isStealable ? 'Click to steal tile' : 'Click to throw emojis at ' + escapeHtml(p.name)}">
               <div class="seat-info">
                 <div class="seat-name">
                   <span style="width:10px;height:10px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
@@ -2238,8 +2708,19 @@
         })
         .join('');
 
-      opponentsRail.querySelectorAll('[data-steal]').forEach((card) => {
-        card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
+      opponentsRail.querySelectorAll('.seat-card').forEach((card) => {
+        if (card.dataset.steal !== undefined) {
+          card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
+        } else {
+          card.addEventListener('click', () => {
+            const pid = card.dataset.playerId;
+            selectedEmoteTargetId = selectedEmoteTargetId === pid ? null : pid;
+            renderEmoteBar();
+            opponentsRail.querySelectorAll('.seat-card').forEach((c) => {
+              c.classList.toggle('emote-targeted', c.dataset.playerId === selectedEmoteTargetId);
+            });
+          });
+        }
       });
 
       // 2. Center Grill Tiles 21-36
@@ -2410,6 +2891,7 @@
       const myWorms = me.stack.reduce((s, t) => s + wormCountForTile(t), 0);
       const myTop = me.stack.length ? me.stack[me.stack.length - 1] : null;
       const bottomDock = document.getElementById('bottomSeatDock');
+      bottomDock.dataset.playerId = me.id;
       bottomDock.classList.toggle('active-turn', currentPlayerIdx === bottomIdx && status === 'playing');
 
       const myTileHtml = myTop
@@ -2488,7 +2970,8 @@
         stealBtn.classList.add('hidden');
       }
 
-      // 5. Log
+      // 5. Emote Bar & Log
+      renderEmoteBar();
       const logBar = document.getElementById('logBar');
       logBar.innerHTML = gameState.log.map((l) => `<div>• ${escapeHtml(l)}</div>`).join('');
 
@@ -2526,17 +3009,50 @@
       list.innerHTML = net.lobbyPlayers
         .map((p, idx) => {
           const isHostPlayer = p.id === (net.isHost ? net.selfId : net.hostId);
+          const canEditBot = net.isHost && p.isBot;
           const canRemove = net.isHost && p.isBot;
+          const nameEl = canEditBot
+            ? `<input type="text" value="${escapeHtml(p.name)}" maxlength="16" data-bot-name="${p.id}" placeholder="Bot name" style="flex:1; padding:7px 10px;" aria-label="Bot name" />`
+            : `<div style="flex:1; font-weight:700;">${escapeHtml(p.name)}${p.id === net.selfId ? ' (You)' : ''}</div>`;
           return `
             <div class="player-row">
-              <div class="avatar" style="background:${PLAYER_COLORS[idx % PLAYER_COLORS.length]}">${escapeHtml(p.name[0]?.toUpperCase() || '?')}</div>
-              <div style="flex:1; font-weight:700;">${escapeHtml(p.name)}${p.id === net.selfId ? ' (You)' : ''}</div>
+              <div class="avatar" style="background:${PLAYER_COLORS[idx % PLAYER_COLORS.length]}">${escapeHtml(p.name.trim()[0]?.toUpperCase() || '?')}</div>
+              ${nameEl}
               ${isHostPlayer ? '<span class="tag host">HOST</span>' : ''}
               ${p.isBot ? '<span class="tag bot">BOT</span>' : ''}
               ${canRemove ? `<button class="icon-btn" data-remove-bot="${p.id}" style="padding:4px 8px;">✕</button>` : ''}
             </div>`;
         })
         .join('');
+
+      list.querySelectorAll('[data-bot-name]').forEach((inp) => {
+        const botId = inp.dataset.botName;
+        const avatarEl = inp.closest('.player-row')?.querySelector('.avatar');
+        inp.addEventListener('input', () => {
+          const bot = net.lobbyPlayers.find((p) => p.id === botId);
+          if (!bot) return;
+          bot.name = inp.value.slice(0, 16);
+          if (avatarEl) avatarEl.textContent = bot.name.trim()[0]?.toUpperCase() || '?';
+          clearTimeout(lobbyNameBroadcastTimer);
+          lobbyNameBroadcastTimer = setTimeout(() => broadcastLobby(), 200);
+        });
+        inp.addEventListener('blur', () => {
+          const bot = net.lobbyPlayers.find((p) => p.id === botId);
+          if (!bot) return;
+          const cleaned = inp.value.trim().slice(0, 16);
+          if (!cleaned) {
+            const fallback = BOT_NAMES[net.lobbyPlayers.indexOf(bot) % BOT_NAMES.length] || 'Bot';
+            bot.name = fallback;
+            inp.value = fallback;
+          } else {
+            bot.name = cleaned;
+            inp.value = cleaned;
+          }
+          if (avatarEl) avatarEl.textContent = bot.name[0]?.toUpperCase() || '?';
+          clearTimeout(lobbyNameBroadcastTimer);
+          broadcastLobby();
+        });
+      });
 
       list.querySelectorAll('[data-remove-bot]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2563,6 +3079,37 @@
       }
     }
 
+    function renderSoloBotsSetup() {
+      const list = document.getElementById('soloBotsList');
+      const botCount = Number(document.getElementById('botCountSelect').value);
+      list.innerHTML = Array.from({ length: botCount }, (_, i) => {
+        const name = soloBotNames[i] ?? BOT_NAMES[i % BOT_NAMES.length];
+        return `
+          <div class="player-row">
+            <div class="avatar" style="background:${PLAYER_COLORS[(i + 1) % PLAYER_COLORS.length]}">${escapeHtml(name.trim()[0]?.toUpperCase() || '?')}</div>
+            <input type="text" value="${escapeHtml(name)}" maxlength="16" data-solo-bot-idx="${i}" placeholder="Bot ${i + 1} name" style="flex:1; padding:7px 10px;" aria-label="Bot ${i + 1} name" />
+            <span class="tag bot">BOT</span>
+          </div>`;
+      }).join('');
+
+      list.querySelectorAll('[data-solo-bot-idx]').forEach((inp) => {
+        const idx = Number(inp.dataset.soloBotIdx);
+        const avatarEl = inp.closest('.player-row')?.querySelector('.avatar');
+        inp.addEventListener('input', () => {
+          soloBotNames[idx] = inp.value.slice(0, 16);
+          if (avatarEl) avatarEl.textContent = soloBotNames[idx].trim()[0]?.toUpperCase() || '?';
+        });
+        inp.addEventListener('blur', () => {
+          const cleaned = inp.value.trim().slice(0, 16);
+          soloBotNames[idx] = cleaned || BOT_NAMES[idx % BOT_NAMES.length];
+          inp.value = soloBotNames[idx];
+          if (avatarEl) avatarEl.textContent = soloBotNames[idx][0]?.toUpperCase() || '?';
+        });
+      });
+    }
+
+    document.getElementById('botCountSelect').addEventListener('change', renderSoloBotsSetup);
+
     function renderLocalPlayersSetup() {
       const list = document.getElementById('localPlayersList');
       list.innerHTML = localSetupPlayers
@@ -2582,7 +3129,8 @@
       list.querySelectorAll('[data-remove-local]').forEach((btn) => {
         btn.addEventListener('click', () => {
           localSetupPlayers.splice(Number(btn.dataset.removeLocal), 1);
-          renderLocalPlayersSetup();
+          renderSoloBotsSetup();
+    renderLocalPlayersSetup();
         });
       });
       document.getElementById('addLocalPlayerBtn').disabled = localSetupPlayers.length >= 7;
@@ -2617,8 +3165,9 @@
 
     document.getElementById('addOnlineBotBtn').addEventListener('click', () => {
       if (!net.isHost || net.lobbyPlayers.length >= 7) return;
+      const usedNames = new Set(net.lobbyPlayers.map((p) => p.name.trim().toLowerCase()));
       const botNum = net.lobbyPlayers.filter((p) => p.isBot).length;
-      const name = BOT_NAMES[botNum % BOT_NAMES.length] + ' (Bot)';
+      const name = BOT_NAMES.find((n) => !usedNames.has(n.toLowerCase())) || `Bot ${botNum + 1}`;
       net.lobbyPlayers.push({ id: `bot-${Date.now()}-${botNum}`, name, isBot: true });
       broadcastLobby();
       renderOnlineLobby();
@@ -2626,6 +3175,10 @@
 
     document.getElementById('startOnlineBtn').addEventListener('click', () => {
       if (!net.isHost || net.lobbyPlayers.length < 2) return;
+      net.lobbyPlayers.forEach((p, idx) => {
+        if (p.isBot) p.name = p.name.trim().slice(0, 16) || BOT_NAMES[idx % BOT_NAMES.length];
+      });
+      broadcastLobby();
       gameState = createInitialState(net.lobbyPlayers, 'online');
       broadcastState();
       showScreen('game');
@@ -2652,7 +3205,8 @@
       const botCount = Number(document.getElementById('botCountSelect').value);
       const players = [{ id: 'human', name, isBot: false }];
       for (let i = 0; i < botCount; i++) {
-        players.push({ id: `bot-${i}`, name: BOT_NAMES[i % BOT_NAMES.length], isBot: true });
+        const botName = (soloBotNames[i] || '').trim().slice(0, 16) || BOT_NAMES[i % BOT_NAMES.length];
+        players.push({ id: `bot-${i}`, name: botName, isBot: true });
       }
       gameState = createInitialState(players, 'solo');
       saveSession();
@@ -2665,7 +3219,8 @@
       if (localSetupPlayers.length >= 7) return;
       const n = localSetupPlayers.length + 1;
       localSetupPlayers.push({ id: `p${n}`, name: `Player ${n}`, isBot: false });
-      renderLocalPlayersSetup();
+      renderSoloBotsSetup();
+    renderLocalPlayersSetup();
     });
 
     document.getElementById('startLocalBtn').addEventListener('click', () => {
@@ -2905,8 +3460,11 @@
     document.getElementById('menuBtn').addEventListener('click', () => {
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
+      clearBotEmoteTimers();
       clearDiceCycleTimers();
       hideCupOverlay();
+      clearEmoteLayer();
+      selectedEmoteTargetId = null;
       gameState = null;
       if (!net.active) clearSavedSession();
       else saveSession();
@@ -2915,6 +3473,8 @@
 
     document.getElementById('playAgainBtn').addEventListener('click', () => {
       if (!gameState) return;
+      clearBotEmoteTimers();
+      clearEmoteLayer();
       const players = gameState.players.map((p) => ({ id: p.id, name: p.name, isBot: p.isBot }));
       gameState = createInitialState(players, gameState.mode);
       broadcastState();
@@ -2925,8 +3485,11 @@
     document.getElementById('backToMenuBtn').addEventListener('click', () => {
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
+      clearBotEmoteTimers();
       clearDiceCycleTimers();
       hideCupOverlay();
+      clearEmoteLayer();
+      selectedEmoteTargetId = null;
       gameState = null;
       if (!net.active) clearSavedSession();
       else saveSession();
@@ -2936,6 +3499,7 @@
     /* ============================================================
        INIT & AUTO-RESTORE AFTER ACCIDENTAL REFRESH
     ============================================================ */
+    renderSoloBotsSetup();
     renderLocalPlayersSetup();
 
     const params = new URLSearchParams(window.location.search);
