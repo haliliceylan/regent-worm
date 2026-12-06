@@ -582,17 +582,41 @@
       gap: 10px;
       position: relative;
       overflow: visible;
-      touch-action: none;
       transition: border-color 0.15s, background 0.15s;
     }
-    .dice-table-zone.can-shake {
-      cursor: grab;
-    }
     .dice-table-zone.shaking {
-      cursor: grabbing;
       border-color: var(--accent);
       background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.16) 0%, rgba(10, 30, 22, 0.48) 100%);
       box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.18);
+    }
+    .cup-grab-handle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      padding: 4px 10px;
+      border-radius: 16px;
+      transition: transform 0.14s ease;
+    }
+    .cup-grab-handle:hover { transform: scale(1.04); }
+    .cup-grab-handle:active { cursor: grabbing; }
+    .cup-grab-mini {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #2a180d 0%, #160c06 62%, #0a0502 100%);
+      border: 6px solid #7a4728;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 5px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(245, 194, 128, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fde68a;
     }
 
     .cup-overlay {
@@ -1618,6 +1642,8 @@
       cupRot: 0,
       prevDx: 0,
       prevDy: 0,
+      totalDist: 0,
+      reversals: 0,
       hash: 2166136261,
       lastRattleAt: 0,
       lastNetShakeAt: 0
@@ -2024,6 +2050,8 @@
         cupWrap = document.getElementById('shakeCup');
       }
 
+      const captionEl = cupWrap.querySelector('.shake-cup-caption');
+      if (captionEl) captionEl.textContent = caption;
       cupWrap.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
       if (jostle) {
         cupWrap.querySelectorAll('.cup-die').forEach((d) => {
@@ -2173,22 +2201,26 @@
       statusEl.className = `dice-zone-status ${gameState.lastEventType === 'bust' ? 'bust' : gameState.lastEventType === 'good' ? 'good' : ''}`;
 
       const canRollNow = canAct && (turn.phase === 'ready_to_roll' || (turn.phase === 'decide' && turn.remainingDice > 0));
-      diceTableZone.classList.toggle('can-shake', handRollEnabled && canRollNow);
       if (!canRollNow) diceTableZone.classList.remove('shaking');
 
       if (turn.currentRoll.length === 0) {
-        const shakePrompt = (handRollEnabled && canRollNow)
-          ? `<div class="shake-hint-pill">✋ Hold &amp; shake mouse/finger here to roll — or click Roll Dice</div>`
+        const shakeHandle = (handRollEnabled && canRollNow)
+          ? `<div id="cupGrabHandle" class="cup-grab-handle" title="Hold & shake back and forth to roll">
+              <div class="cup-grab-mini">
+                <span style="font-size:1.15rem; line-height:1;">🎲</span>
+                <span>×${turn.remainingDice}</span>
+              </div>
+              <div class="shake-hint-pill">✋ Hold &amp; shake cup to roll</div>
+            </div>`
           : '';
         rolledRow.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-          <span style="color:rgba(255,255,255,0.58); font-size:0.9rem; font-weight:600;">${
+          ${shakeHandle || `<span style="color:rgba(255,255,255,0.58); font-size:0.9rem; font-weight:600;">${
             turn.phase === 'ready_to_roll'
-              ? (canAct ? 'Ready to roll 8 dice onto the table' : `Waiting for ${escapeHtml(activePlayer.name)} to roll…`)
+              ? (canAct ? 'Press Roll 8 Dice to toss onto the table' : `Waiting for ${escapeHtml(activePlayer.name)} to roll…`)
               : turn.remainingDice > 0
                 ? `Roll ${turn.remainingDice} remaining ${turn.remainingDice === 1 ? 'die' : 'dice'} or claim a tile`
                 : 'No dice left — claim a tile!'
-          }</span>
-          ${shakePrompt}
+          }</span>`}
         </div>`;
       } else {
         // Determine cup pour origin (exact hand-release position or roller's side)
@@ -2579,9 +2611,14 @@
       shakeState.hash = Math.imul(shakeState.hash, 16777619) >>> 0;
     }
 
+    function isShakeArmed() {
+      return (shakeState.totalDist >= 85 && shakeState.reversals >= 1) || shakeState.totalDist >= 165;
+    }
+
     diceTableZoneEl.addEventListener('pointerdown', (e) => {
       if (!canShakeNow()) return;
-      if (e.target.closest('.die')) return;
+      // Only start shaking when grabbing the leather cup handle (lets rest of table scroll freely on mobile!)
+      if (!e.target.closest('#cupGrabHandle')) return;
       e.preventDefault();
       diceTableZoneEl.setPointerCapture(e.pointerId);
 
@@ -2593,17 +2630,19 @@
       shakeState.vx = 0;
       shakeState.vy = 0;
       shakeState.cupX = 0;
-      shakeState.cupY = 24;
+      shakeState.cupY = 18;
       shakeState.cupRot = 0;
       shakeState.prevDx = 0;
       shakeState.prevDy = 0;
+      shakeState.totalDist = 0;
+      shakeState.reversals = 0;
       shakeState.hash = (2166136261 ^ Math.round(e.clientX * 13) ^ Math.round(e.clientY * 29) ^ (Date.now() & 0xffff)) >>> 0;
       shakeState.lastRattleAt = 0;
       shakeState.lastNetShakeAt = 0;
 
       diceTableZoneEl.classList.add('shaking');
       const count = gameState.turn.remainingDice;
-      renderLiveCup(count, `Shake & release to toss ${count} ${count === 1 ? 'die' : 'dice'}`, shakeState.cupX, shakeState.cupY, 0, false);
+      renderLiveCup(count, 'Shake back & forth to roll…', shakeState.cupX, shakeState.cupY, 0, false);
 
       if (net.active && net.sendShake) {
         net.sendShake({ active: true, x: shakeState.cupX, y: shakeState.cupY, rot: 0, count, rattle: false });
@@ -2625,8 +2664,10 @@
 
         shakeState.vx = dx / dt;
         shakeState.vy = dy / dt;
+        shakeState.totalDist += dist;
 
         const reversed = (dx * shakeState.prevDx < -4) || (dy * shakeState.prevDy < -4);
+        if (reversed) shakeState.reversals += 1;
         shakeState.prevDx = dx;
         shakeState.prevDy = dy;
 
@@ -2639,7 +2680,9 @@
 
         const shouldJostle = reversed || dist > 10;
         const count = gameState.turn.remainingDice;
-        renderLiveCup(count, `Shake & release to toss ${count} ${count === 1 ? 'die' : 'dice'}`, shakeState.cupX, shakeState.cupY, shakeState.cupRot, shouldJostle);
+        const armed = isShakeArmed();
+        const cap = armed ? `Release to toss ${count} ${count === 1 ? 'die' : 'dice'}! ✓` : 'Keep shaking back & forth…';
+        renderLiveCup(count, cap, shakeState.cupX, shakeState.cupY, shakeState.cupRot, shouldJostle);
 
         if ((reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
           sfx.rattle();
@@ -2672,6 +2715,12 @@
 
       if (net.active && net.sendShake) {
         net.sendShake({ active: false });
+      }
+
+      // Cancel cleanly if user didn't actually shake (prevents accidental tap/scroll rolls)
+      if (!isShakeArmed()) {
+        hideCupOverlay();
+        return;
       }
 
       mixEntropy(Math.round(e.clientX * 7));
