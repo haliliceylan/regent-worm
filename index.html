@@ -1045,6 +1045,109 @@
       100% { opacity: 0; transform: translate(-50%, -95%) scale(0.85) rotate(0deg); }
     }
 
+    /* Sticky Click-on-Player Emoji Spammer Popover */
+    .player-emote-popover {
+      position: absolute;
+      z-index: 48;
+      width: 296px;
+      max-width: calc(100% - 20px);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: popoverIn 0.14s ease-out;
+    }
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translate(-50%, -6px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .popover-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .popover-close:hover { background: rgba(255, 255, 255, 0.18); }
+    .popover-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .popover-grid .emote-btn {
+      width: 100%;
+      height: 34px;
+      font-size: 1.18rem;
+    }
+    .popover-custom-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .popover-custom-row input {
+      padding: 5px 9px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      flex: 1;
+    }
+    .popover-custom-row button {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Quick 1-Click Clap-Back Pill when someone throws an emoji at you */
+    .quick-reply-pill {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 46;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      animation: fadeUp 0.18s ease-out;
+    }
+    .quick-reply-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fca5a5;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .quick-reply-pill .emote-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 1.05rem;
+      border-radius: 8px;
+    }
+
     /* Emoji Reaction Bar below table */
     .emote-bar {
       background: rgba(15, 20, 26, 0.82);
@@ -1523,6 +1626,8 @@
         <div class="table-felt">
           <!-- Floating Emote & Thrown Emoji Layer -->
           <div id="emoteLayer" class="emote-layer"></div>
+          <div id="playerEmotePopover" class="player-emote-popover hidden"></div>
+          <div id="quickReplyPill" class="quick-reply-pill hidden"></div>
 
           <!-- Opponents seated across the top of the table -->
           <div id="opponentsRail" class="opponents-rail"></div>
@@ -1617,7 +1722,13 @@
     const FACES = [1, 2, 3, 4, 5, 'W'];
     const PLAYER_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4'];
     const BOT_NAMES = ['Pip', 'Barnaby', 'Ziggy', 'Milo', 'Noodle', 'Sprout'];
-    const EMOTE_LIST = ['😈', '😂', '😡', '😱', '👏', '🔥', '💀', '🍅', '🪱'];
+    const QUICK_EMOTES = ['😈', '😂', '😡', '😱', '👏', '🔥', '💀', '🍅', '🤡', '💩', '🪱'];
+    const ALL_EMOTES = [
+      '😈', '😂', '🤣', '😡', '🤬', '😱', '😭',
+      '🤡', '💩', '🍅', '🔥', '💀', '👏', '🥳',
+      '😎', '💅', '😜', '😏', '😤', '🫠', '👀',
+      '🍿', '🫡', '❤️', '😘', '🥶', '🤯', '🪱'
+    ];
     const BOT_TAUNTS = {
       steal: [
         { emoji: '😈', text: 'Yoink!' },
@@ -2132,6 +2243,8 @@
     });
 
     let selectedEmoteTargetId = null; // null = broadcast to everyone
+    let openPopoverTargetId = null; // playerId or 'ALL' when sticky emoji popover is open
+    let quickReplyTimer = null;
     let lastEmoteSentAt = 0;
     let botEmoteTimers = [];
 
@@ -2508,6 +2621,152 @@
     function clearEmoteLayer() {
       const layer = document.getElementById('emoteLayer');
       if (layer) layer.innerHTML = '';
+      closePlayerEmotePopover();
+      hideQuickReplyPill();
+    }
+
+    function closePlayerEmotePopover() {
+      openPopoverTargetId = null;
+      const pop = document.getElementById('playerEmotePopover');
+      if (pop) {
+        pop.classList.add('hidden');
+        pop.innerHTML = '';
+      }
+    }
+
+    function hideQuickReplyPill() {
+      clearTimeout(quickReplyTimer);
+      const pill = document.getElementById('quickReplyPill');
+      if (pill) {
+        pill.classList.add('hidden');
+        pill.innerHTML = '';
+      }
+    }
+
+    function showQuickReplyPill(senderId, incomingEmoji) {
+      if (!gameState) return;
+      const sender = gameState.players.find((p) => p.id === senderId);
+      if (!sender) return;
+      const pill = document.getElementById('quickReplyPill');
+      if (!pill) return;
+
+      const replyEmojis = ['🍅', '😈', '😡', '😂', '🤡'];
+      pill.innerHTML = `
+        <span class="quick-reply-label">↩️ ${escapeHtml(sender.name)} (${escapeHtml(incomingEmoji)})</span>
+        ${replyEmojis.map((em) => `<button class="emote-btn" data-quick-em="${em}" title="${escapeHtml(sender.name)} oyuncusuna ${em} at">${em}</button>`).join('')}
+        <button class="target-pill active" data-quick-open="1" title="Tüm emojileri aç">😀+</button>
+        <button class="popover-close" data-quick-close="1" title="Kapat">✕</button>
+      `;
+      pill.classList.remove('hidden');
+
+      const resetHide = () => {
+        clearTimeout(quickReplyTimer);
+        quickReplyTimer = setTimeout(() => hideQuickReplyPill(), 7000);
+      };
+      resetHide();
+
+      pill.querySelectorAll('[data-quick-em]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sendMyEmote(btn.dataset.quickEm, senderId);
+          resetHide();
+        });
+      });
+      pill.querySelector('[data-quick-open]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideQuickReplyPill();
+        openPlayerEmotePopover(senderId);
+      });
+      pill.querySelector('[data-quick-close]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideQuickReplyPill();
+      });
+    }
+
+    function openPlayerEmotePopover(targetId) {
+      if (!gameState) return;
+      const pop = document.getElementById('playerEmotePopover');
+      const felt = document.querySelector('.table-felt');
+      if (!pop || !felt) return;
+
+      // Clicking same target again closes it
+      if (openPopoverTargetId === targetId && !pop.classList.contains('hidden')) {
+        closePlayerEmotePopover();
+        return;
+      }
+
+      const isAll = targetId === 'ALL' || !targetId;
+      const targetPlayer = isAll ? null : gameState.players.find((p) => p.id === targetId);
+      if (!isAll && !targetPlayer) return;
+
+      openPopoverTargetId = isAll ? 'ALL' : targetPlayer.id;
+      selectedEmoteTargetId = isAll ? null : targetPlayer.id;
+      renderEmoteBar();
+      document.querySelectorAll('.seat-card[data-player-id]').forEach((c) => {
+        c.classList.toggle('emote-targeted', c.dataset.playerId === selectedEmoteTargetId);
+      });
+
+      const title = isAll ? '📢 Herkese Emoji At' : `🎯 ${targetPlayer.name} — Spamla!`;
+      pop.innerHTML = `
+        <div class="popover-head">
+          <span>${escapeHtml(title)}</span>
+          <button class="popover-close" id="closeEmotePopBtn" title="Kapat">✕</button>
+        </div>
+        <div class="popover-grid">
+          ${ALL_EMOTES.map((em) => `<button class="emote-btn" data-pop-em="${em}">${em}</button>`).join('')}
+        </div>
+        <div class="popover-custom-row">
+          <input id="customEmojiInput" type="text" maxlength="8" placeholder="Herhangi bir emoji yaz/yapıştır…" />
+          <button id="sendCustomEmojiBtn" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;">At</button>
+        </div>
+      `;
+      pop.classList.remove('hidden');
+
+      // Position popover near target seat (or centered above bottom dock for ALL)
+      const feltRect = felt.getBoundingClientRect();
+      let anchorX = feltRect.width / 2;
+      let anchorY = feltRect.height - 260;
+      if (!isAll) {
+        const card = document.querySelector(`.seat-card[data-player-id="${CSS.escape(targetPlayer.id)}"]`);
+        if (card) {
+          const r = card.getBoundingClientRect();
+          anchorX = r.left - feltRect.left + r.width / 2;
+          anchorY = r.bottom - feltRect.top + 8;
+        }
+      }
+      const clampedX = Math.max(158, Math.min(feltRect.width - 158, anchorX));
+      const clampedY = Math.max(12, Math.min(feltRect.height - 230, anchorY));
+      pop.style.left = `${Math.round(clampedX)}px`;
+      pop.style.top = `${Math.round(clampedY)}px`;
+      pop.style.transform = 'translateX(-50%)';
+
+      pop.querySelector('#closeEmotePopBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closePlayerEmotePopover();
+      });
+      pop.querySelectorAll('[data-pop-em]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sendMyEmote(btn.dataset.popEm, isAll ? null : targetPlayer.id);
+        });
+      });
+
+      const customInput = pop.querySelector('#customEmojiInput');
+      const sendCustom = () => {
+        const val = (customInput?.value || '').trim();
+        if (!val) return;
+        sendMyEmote(val, isAll ? null : targetPlayer.id);
+      };
+      pop.querySelector('#sendCustomEmojiBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sendCustom();
+      });
+      customInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendCustom();
+        }
+      });
     }
 
     function getSeatAnchor(playerId) {
@@ -2611,6 +2870,12 @@
         if (data.text) {
           spawnEmoteBubble(fromAnchor, data.emoji, data.text, true);
         }
+        // If someone threw an emoji at ME, show the 1-click clap-back pill!
+        const bottomIdx = getBottomSeatIndex();
+        const me = gameState.players[bottomIdx];
+        if (me && data.toId === me.id && data.fromId !== me.id) {
+          showQuickReplyPill(data.fromId, data.emoji);
+        }
       } else {
         sfx.emote();
         spawnEmoteBubble(fromAnchor, data.emoji, data.text || '', !!data.text);
@@ -2664,18 +2929,19 @@
       }
     }
 
-    function sendMyEmote(emoji) {
+    function sendMyEmote(emoji, explicitTargetId = undefined) {
       if (!gameState) return;
       const now = Date.now();
-      if (now - lastEmoteSentAt < 350) return;
+      if (now - lastEmoteSentAt < 110) return;
       lastEmoteSentAt = now;
 
       const bottomIdx = getBottomSeatIndex();
       const me = gameState.players[bottomIdx];
       if (!me) return;
 
-      const validTarget = selectedEmoteTargetId && gameState.players.some((p) => p.id === selectedEmoteTargetId && p.id !== me.id)
-        ? selectedEmoteTargetId
+      const targetCandidate = explicitTargetId !== undefined ? explicitTargetId : selectedEmoteTargetId;
+      const validTarget = targetCandidate && gameState.players.some((p) => p.id === targetCandidate && p.id !== me.id)
+        ? targetCandidate
         : null;
 
       emitEmote({ fromId: me.id, toId: validTarget, emoji, text: '' });
@@ -2683,7 +2949,7 @@
       // In local/solo or as host online, targeted bot may clap back!
       if (validTarget && (gameState.mode !== 'online' || net.isHost)) {
         const targetBot = gameState.players.find((p) => p.id === validTarget && p.isBot);
-        if (targetBot && Math.random() < 0.65) {
+        if (targetBot && Math.random() < 0.45) {
           scheduleBotEmote(targetBot.id, me.id, pickRandom(BOT_TAUNTS.retaliate), 750);
         }
       }
@@ -2695,9 +2961,14 @@
       if (!btnsEl || !targetsEl || !gameState) return;
 
       if (!btnsEl.dataset.ready) {
-        btnsEl.innerHTML = EMOTE_LIST.map((em) => `<button class="emote-btn" data-emote="${em}" title="Send ${em}">${em}</button>`).join('');
+        btnsEl.innerHTML = QUICK_EMOTES.map((em) => `<button class="emote-btn" data-emote="${em}" title="Send ${em}">${em}</button>`).join('') +
+          `<button class="emote-btn" id="openAllEmotesBtn" title="Tüm emojileri aç" style="font-size:0.9rem; font-weight:800;">➕</button>`;
         btnsEl.querySelectorAll('[data-emote]').forEach((btn) => {
           btn.addEventListener('click', () => sendMyEmote(btn.dataset.emote));
+        });
+        btnsEl.querySelector('#openAllEmotesBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPlayerEmotePopover(selectedEmoteTargetId || 'ALL');
         });
         btnsEl.dataset.ready = '1';
       }
@@ -2930,13 +3201,9 @@
         if (card.dataset.steal !== undefined) {
           card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
         } else {
-          card.addEventListener('click', () => {
-            const pid = card.dataset.playerId;
-            selectedEmoteTargetId = selectedEmoteTargetId === pid ? null : pid;
-            renderEmoteBar();
-            opponentsRail.querySelectorAll('.seat-card').forEach((c) => {
-              c.classList.toggle('emote-targeted', c.dataset.playerId === selectedEmoteTargetId);
-            });
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openPlayerEmotePopover(card.dataset.playerId);
           });
         }
       });
@@ -3510,7 +3777,16 @@
       }
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && shakeState.active) cancelShake();
+      if (e.key === 'Escape') {
+        if (shakeState.active) cancelShake();
+        closePlayerEmotePopover();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('playerEmotePopover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (e.target.closest('#playerEmotePopover') || e.target.closest('.seat-card') || e.target.closest('#openAllEmotesBtn')) return;
+      closePlayerEmotePopover();
     });
 
     diceTableZoneEl.addEventListener('pointerdown', (e) => {
