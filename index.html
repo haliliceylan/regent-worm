@@ -3,38 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Regenwormen — Pickomino Dice Game</title>
+  <title>Regenwormen — Pickomino Tabletop Dice Game</title>
   <style>
     :root {
-      --bg-deep: #14191f;
-      --bg-table: #1d2630;
-      --bg-felt: #19362c;
-      --bg-felt-light: #224a3c;
-      --bg-card: #242e3b;
-      --bg-card-hover: #2d3a4b;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f3f5f7;
+      --bg-deep: #11161c;
+      --bg-card: #212b36;
+      --bg-card-hover: #2b3746;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f4f6f8;
       --text-muted: #9aa7b8;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
       --worm: #ef4444;
-      --worm-soft: rgba(239, 68, 68, 0.18);
       --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.2);
-      --blue: #3b82f6;
-      --tile-bg: #faf6eb;
-      --tile-border: #d9ccb0;
-      --tile-text: #1f242c;
-      --tile-flipped: #29323d;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --radius: 14px;
+      --tile-bg: #fcf8ee;
+      --tile-border: #d9c9a8;
+      --tile-text: #1c222b;
+      --tile-flipped: #1a2c24;
+      --wood-outer: #3a2314;
+      --wood-mid: #5a3822;
+      --wood-inner: #2a180d;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #1f2d38 0%, var(--bg-deep) 70%);
+      background: radial-gradient(circle at top, #1d2630 0%, #0d1217 75%);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
@@ -48,22 +44,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(15, 20, 26, 0.75);
+      padding: 10px 16px;
+      background: rgba(13, 18, 23, 0.82);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: -0.02em;
     }
 
@@ -80,7 +76,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .pill-badge {
@@ -102,28 +98,27 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.85rem;
+      padding: 6px 10px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.15s, transform 0.1s;
     }
     .icon-btn:hover { background: var(--bg-card-hover); }
     .icon-btn:active { transform: scale(0.96); }
 
-    /* Main Container */
     main {
       width: 100%;
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 12px 14px 18px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
     .hidden { display: none !important; }
@@ -134,7 +129,7 @@
       border-radius: 12px;
       padding: 11px 18px;
       font-size: 0.95rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -142,24 +137,24 @@
       gap: 8px;
       transition: transform 0.12s, filter 0.15s, opacity 0.15s;
     }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.4);
     }
     .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-success {
       background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
     }
     .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-danger {
       background: linear-gradient(135deg, #ef4444, #dc2626);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
     }
     .btn-secondary {
       background: var(--bg-card);
@@ -169,7 +164,7 @@
     .btn-secondary:hover:not(:disabled) { background: var(--bg-card-hover); }
 
     input[type="text"], select {
-      background: #141a22;
+      background: #131920;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
@@ -178,37 +173,37 @@
       outline: none;
       width: 100%;
     }
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
 
-    /* Setup / Lobby Screen */
+    /* ============================================================
+       LOBBY SCREEN
+    ============================================================ */
     .lobby-wrap {
       max-width: 720px;
       width: 100%;
-      margin: 12px auto;
+      margin: 10px auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hero-card {
-      background: linear-gradient(145deg, rgba(25, 54, 44, 0.85), rgba(29, 38, 48, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 26px 24px;
+      background: radial-gradient(ellipse at center, #22533f 0%, #153428 75%);
+      border: 4px solid var(--wood-mid);
+      border-radius: 22px;
+      padding: 24px 22px;
       text-align: center;
-      box-shadow: var(--shadow);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), var(--shadow);
     }
     .hero-card h1 {
-      font-size: 1.9rem;
+      font-size: 2rem;
       font-weight: 900;
       letter-spacing: -0.03em;
       margin-bottom: 6px;
     }
     .hero-card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.94rem;
       max-width: 520px;
       margin: 0 auto;
       line-height: 1.45;
@@ -218,7 +213,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
       padding: 6px;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -237,7 +232,7 @@
     .mode-tab.active {
       background: var(--bg-card);
       color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .panel {
@@ -265,18 +260,14 @@
       gap: 6px;
     }
     .field-group label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
     }
 
-    .player-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .player-list { display: flex; flex-direction: column; gap: 8px; }
     .player-row {
       display: flex;
       align-items: center;
@@ -327,358 +318,103 @@
       color: #6ee7b7;
     }
 
-    /* Game Table Layout */
-    .grill-section {
-      background: linear-gradient(180deg, rgba(25, 54, 44, 0.88), rgba(18, 40, 33, 0.94));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-    .section-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .grill-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 720px) {
-      .grill-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-    }
-
-    /* Pickomino Tile */
-    .tile {
-      position: relative;
-      background: var(--tile-bg);
-      color: var(--tile-text);
-      border: 2px solid var(--tile-border);
-      border-radius: 11px;
-      padding: 6px 4px;
+    /* ============================================================
+       TABLETOP GAME VIEW
+    ============================================================ */
+    .table-scene {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 76px;
-      box-shadow: 0 4px 0 #bfb08f, 0 6px 12px rgba(0, 0, 0, 0.28);
-      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.2s;
-      user-select: none;
+      gap: 10px;
     }
-    .tile-num {
-      font-size: 1.35rem;
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
+
+    .table-frame {
+      position: relative;
+      border-radius: 36px;
+      padding: 12px;
+      background: linear-gradient(145deg, #684128 0%, #442817 45%, #2f1b0e 100%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 225, 185, 0.22),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
     }
-    .tile-divider {
-      width: 74%;
-      height: 2px;
-      background: rgba(31, 36, 44, 0.16);
-      margin: 4px 0;
-      border-radius: 2px;
-    }
-    .tile-worms {
+
+    .table-felt {
+      position: relative;
+      border-radius: 26px;
+      padding: 14px 16px 16px;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(44, 109, 82, 0.96) 0%, rgba(25, 68, 51, 0.98) 58%, rgba(15, 44, 33, 1) 100%);
+      box-shadow:
+        inset 0 0 48px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(255, 232, 180, 0.14);
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* Subtle felt grain overlay */
+    .table-felt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+      background-size: 14px 14px;
+    }
+
+    .table-felt > * { position: relative; z-index: 1; }
+
+    /* Top Opponents Seated Across the Table */
+    .opponents-rail {
+      display: flex;
       justify-content: center;
-      gap: 2px;
-      min-height: 18px;
-      flex-wrap: wrap;
-    }
-    .tile.flipped {
-      background: var(--tile-flipped);
-      border-color: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-      opacity: 0.65;
-    }
-    .tile.flipped .tile-divider { background: rgba(255, 255, 255, 0.08); }
-    .tile.taken {
-      background: rgba(0, 0, 0, 0.18);
-      border: 2px dashed rgba(255, 255, 255, 0.12);
-      box-shadow: none;
-      opacity: 0.35;
-    }
-    .tile.claimable {
-      cursor: pointer;
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 4px 0 #059669, 0 8px 18px rgba(16, 185, 129, 0.4);
-      transform: translateY(-4px);
-      animation: pulseGlow 1.5s infinite;
-    }
-    .tile.claimable:hover {
-      transform: translateY(-6px) scale(1.03);
-    }
-    .tile-badge {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.62rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #10b981;
-      color: #fff;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-    .tile-badge.steal {
-      background: #ef4444;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45), 0 4px 0 #059669, 0 8px 16px rgba(16, 185, 129, 0.35); }
-      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.65), 0 4px 0 #059669, 0 10px 24px rgba(16, 185, 129, 0.55); }
-    }
-
-    /* Turn & Dice Arena */
-    .arena {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .turn-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .turn-who {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-    .turn-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .score-hud {
-      display: flex;
-      align-items: center;
+      align-items: stretch;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .hud-chip {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .hud-chip.ok { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
-    .hud-chip.warn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
 
-    .dice-zone {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 720px) {
-      .dice-zone { grid-template-columns: 1fr; }
-    }
-
-    .dice-box {
-      background: rgba(0, 0, 0, 0.24);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      min-height: 112px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .dice-box-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .dice-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      min-height: 62px;
-    }
-
-    /* Tactile Die */
-    .die {
-      width: 58px;
-      height: 58px;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #ffffff, #e9e4d8);
-      color: #1c2026;
-      border: 2px solid #d1c7b2;
-      box-shadow: 0 4px 0 #b8ad96, 0 6px 12px rgba(0, 0, 0, 0.35);
-      display: grid;
-      place-items: center;
-      position: relative;
-      transition: transform 0.14s, box-shadow 0.14s, opacity 0.15s;
-      user-select: none;
-    }
-    .die.selectable {
-      cursor: pointer;
-    }
-    .die.selectable:hover,
-    .die.highlight-group {
-      transform: translateY(-5px) scale(1.06);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 5px 0 #c27803, 0 10px 18px rgba(0, 0, 0, 0.4);
-    }
-    .die.disabled-face {
-      opacity: 0.35;
-      filter: grayscale(0.6);
-      cursor: not-allowed;
-    }
-    .die.locked-die {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      box-shadow: 0 3px 0 #b8ad96, 0 4px 8px rgba(0, 0, 0, 0.25);
-    }
-    .die.rolling {
-      animation: diceTumble 0.32s ease-out;
-    }
-    @keyframes diceTumble {
-      0% { transform: translateY(-10px) rotate(-18deg) scale(0.9); }
-      50% { transform: translateY(3px) rotate(12deg) scale(1.06); }
-      100% { transform: translateY(0) rotate(0deg) scale(1); }
-    }
-
-    .pips {
-      width: 100%;
-      height: 100%;
-      padding: 9px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      place-items: center;
-    }
-    .die.locked-die .pips { padding: 7px; }
-    .pip {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #1f242c;
-    }
-    .die.locked-die .pip { width: 7px; height: 7px; }
-    .die-worm-val {
-      position: absolute;
-      bottom: 2px;
-      right: 5px;
-      font-size: 0.65rem;
-      font-weight: 900;
-      color: var(--worm);
-    }
-
-    .action-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .action-buttons {
+    .seat-card {
+      background: rgba(12, 24, 19, 0.62);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 8px 11px;
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-    }
-    .status-msg {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .status-msg strong { color: var(--text); }
-    .status-msg.bust { color: #fca5a5; }
-    .status-msg.good { color: #6ee7b7; }
-
-    /* Players Grid */
-    .players-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px;
-    }
-    .player-card {
-      background: var(--bg-card);
-      border: 2px solid var(--border);
-      border-radius: 15px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      min-width: 158px;
+      max-width: 230px;
       transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
     }
-    .player-card.active-turn {
+    .seat-card.active-turn {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      background: rgba(24, 42, 33, 0.85);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(0, 0, 0, 0.35);
     }
-    .player-card.stealable {
-      border-color: var(--worm);
+    .seat-card.stealable {
+      border-color: #ef4444;
       cursor: pointer;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
-      animation: stealPulse 1.3s infinite;
+      animation: stealPulse 1.25s infinite;
     }
-    .player-card.stealable:hover {
-      transform: translateY(-3px);
-    }
+    .seat-card.stealable:hover { transform: translateY(-3px) scale(1.02); }
+
     @keyframes stealPulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35); }
-      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.6); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.75); }
     }
 
-    .p-info {
+    .seat-info {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
+      flex: 1;
     }
-    .p-name {
+    .seat-name {
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -686,23 +422,423 @@
       align-items: center;
       gap: 6px;
     }
-    .p-stats {
+    .seat-meta {
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: rgba(255, 255, 255, 0.75);
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 6px;
     }
+
+    /* Center Table: Grill Tiles + Center Dice Felt */
+    .table-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .grill-center-wrap {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(10, 25, 19, 0.38);
+      border: 1px solid rgba(255, 232, 180, 0.16);
+      border-radius: 18px;
+      padding: 12px 12px 13px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .grill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      padding: 0 2px;
+    }
+    .felt-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: rgba(255, 238, 196, 0.72);
+    }
+
+    .grill-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 740px) {
+      .grill-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .table-frame { border-radius: 24px; padding: 8px; }
+      .table-felt { border-radius: 18px; padding: 10px; }
+    }
+
+    /* Pickomino Tile — Bigger, clearer worms */
+    .tile {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf7 0%, #f5ecd8 100%);
+      color: var(--tile-text);
+      border: 2px solid var(--tile-border);
+      border-radius: 12px;
+      padding: 6px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 92px;
+      box-shadow: 0 4px 0 #baa884, 0 7px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.2s;
+      user-select: none;
+    }
+    .tile-num {
+      font-size: 1.48rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .tile-divider {
+      width: 76%;
+      height: 2px;
+      background: rgba(28, 34, 43, 0.16);
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    .tile-worms {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 30px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .tile-worms.worms-4 {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 0px 2px;
+    }
+    .tile.flipped {
+      background: var(--tile-flipped);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      opacity: 0.62;
+    }
+    .tile.flipped .tile-divider { background: rgba(255, 255, 255, 0.08); }
+    .tile.taken {
+      background: rgba(0, 0, 0, 0.18);
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+      opacity: 0.3;
+    }
+    .tile.claimable {
+      cursor: pointer;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55), 0 4px 0 #059669, 0 10px 20px rgba(16, 185, 129, 0.45);
+      transform: translateY(-5px);
+      animation: pulseGlow 1.4s infinite;
+    }
+    .tile.claimable:hover { transform: translateY(-7px) scale(1.04); }
+
+    .tile-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .tile-badge.steal { background: #ef4444; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5), 0 4px 0 #059669, 0 8px 18px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.72), 0 4px 0 #059669, 0 12px 26px rgba(16, 185, 129, 0.6); }
+    }
+
+    /* Center Dice Rolling Felt Area */
+    .dice-table-zone {
+      width: 100%;
+      max-width: 780px;
+      min-height: 158px;
+      border-radius: 22px;
+      border: 2px dashed rgba(255, 236, 190, 0.24);
+      background: radial-gradient(ellipse at center, rgba(16, 46, 34, 0.55) 0%, rgba(10, 30, 22, 0.35) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: visible;
+      touch-action: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dice-table-zone.can-shake {
+      cursor: grab;
+    }
+    .dice-table-zone.shaking {
+      cursor: grabbing;
+      border-color: var(--accent);
+      background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.16) 0%, rgba(10, 30, 22, 0.48) 100%);
+      box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.18);
+    }
+
+    .shake-cup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 18px;
+      background: rgba(12, 26, 20, 0.85);
+      border: 2px solid var(--accent);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .shake-cup-dice {
+      display: flex;
+      gap: 6px;
+      font-size: 1.5rem;
+    }
+    .shake-meter {
+      width: 160px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .shake-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.06s linear;
+    }
+    .shake-hint-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: rgba(255, 238, 196, 0.78);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 238, 196, 0.16);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .dice-zone-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+    }
+    .dice-zone-status.bust { color: #fca5a5; }
+    .dice-zone-status.good { color: #6ee7b7; }
+
+    .rolled-dice-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px 16px;
+      min-height: 76px;
+      width: 100%;
+      perspective: 700px;
+    }
+
+    /* Tactile 3D-styled Die */
+    .die {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffffff 0%, #ede6d6 100%);
+      color: #1a1f26;
+      border: 2px solid #d4c8ae;
+      box-shadow:
+        0 5px 0 #b3a487,
+        0 10px 18px rgba(0, 0, 0, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transform: translate(var(--land-x, 0px), var(--land-y, 0px)) rotate(var(--land-rot, 0deg));
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease;
+      user-select: none;
+    }
+    .die.selectable { cursor: pointer; }
+    .die.selectable:hover,
+    .die.highlight-group {
+      transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 8px)) rotate(0deg) scale(1.1);
+      border-color: var(--accent);
+      box-shadow:
+        0 0 0 3px rgba(245, 158, 11, 0.55),
+        0 6px 0 #c27803,
+        0 14px 24px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+    .die.disabled-face {
+      opacity: 0.36;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+    }
+    .die.locked-die {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      transform: none;
+      box-shadow: 0 3px 0 #b3a487, 0 5px 10px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Directional Throw & Tumble Animation from Roller Side onto Table Center */
+    .die.throwing {
+      animation: throwOntoTable 0.62s cubic-bezier(0.22, 0.9, 0.32, 1.05) var(--delay, 0ms) both;
+    }
+
+    @keyframes throwOntoTable {
+      0% {
+        opacity: 0;
+        transform: translate(var(--from-x, 0px), var(--from-y, 180px)) scale(0.55) rotate(var(--spin-start, -260deg));
+      }
+      35% {
+        opacity: 1;
+        transform: translate(calc(var(--from-x, 0px) * 0.35), calc(var(--from-y, 180px) * 0.25 - 26px)) scale(1.14) rotate(calc(var(--spin-start, -260deg) * 0.45));
+      }
+      62% {
+        transform: translate(calc(var(--land-x, 0px) * 1.1), calc(var(--land-y, 0px) + 7px)) scale(0.95) rotate(calc(var(--land-rot, 0deg) + 28deg));
+      }
+      80% {
+        transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 7px)) scale(1.03) rotate(calc(var(--land-rot, 0deg) - 9deg));
+      }
+      100% {
+        opacity: 1;
+        transform: translate(var(--land-x, 0px), var(--land-y, 0px)) scale(1) rotate(var(--land-rot, 0deg));
+      }
+    }
+
+    .pips {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+    .die.locked-die .pips { padding: 7px; }
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1b2028;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+    .die.locked-die .pip { width: 7px; height: 7px; }
+    .die-worm-val {
+      position: absolute;
+      bottom: 2px;
+      right: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #b91c1c;
+    }
+
+    /* Bottom User Seat & Action Controls */
+    .bottom-seat-dock {
+      background: rgba(11, 24, 18, 0.72);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+    }
+    .bottom-seat-dock.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    @media (max-width: 820px) {
+      .bottom-seat-dock {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .my-seat-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kept-tray {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .kept-tray-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-chip {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-chip.ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+    .hud-chip.warn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+
+    .kept-dice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      min-height: 50px;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    @media (max-width: 820px) {
+      .dock-actions { justify-content: stretch; }
+      .dock-actions .btn { flex: 1; }
+    }
+
+    /* Mini Stack Tile */
     .p-stack-wrap {
       position: relative;
       flex-shrink: 0;
     }
     .mini-tile {
-      width: 52px;
-      min-height: 64px;
-      padding: 4px 3px;
+      width: 56px;
+      min-height: 70px;
+      padding: 4px 3px 5px;
     }
-    .mini-tile .tile-num { font-size: 1.12rem; }
+    .mini-tile .tile-num { font-size: 1.18rem; }
+    .mini-tile .tile-worms { min-height: 22px; }
     .stack-count {
       position: absolute;
       bottom: -6px;
@@ -716,37 +852,37 @@
       border-radius: 999px;
     }
     .empty-stack {
-      width: 52px;
-      height: 64px;
+      width: 56px;
+      height: 70px;
       border-radius: 11px;
-      border: 2px dashed rgba(255, 255, 255, 0.14);
+      border: 2px dashed rgba(255, 255, 255, 0.16);
       display: grid;
       place-items: center;
-      font-size: 0.7rem;
-      color: var(--text-muted);
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
     }
 
-    /* Activity Log */
+    /* Compact Activity Log below table */
     .log-bar {
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(15, 20, 26, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.82rem;
+      padding: 8px 13px;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      max-height: 82px;
+      max-height: 68px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
-    .log-entry strong { color: var(--text); }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(7, 10, 14, 0.76);
+      background: rgba(7, 10, 14, 0.78);
       backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
@@ -826,7 +962,7 @@
     <section id="lobbyScreen" class="lobby-wrap">
       <div class="hero-card">
         <h1>Regenwormen</h1>
-        <p>Roll 8 dice, lock in your worms, grab tiles 21–36 from the grill, and steal from your friends. Push your luck — or go bust!</p>
+        <p>Gather around the table! Roll 8 dice, lock in your worms, grab tiles 21–36 from the center, and steal from your friends.</p>
       </div>
 
       <div class="mode-tabs">
@@ -869,8 +1005,8 @@
             </div>
           </div>
 
-          <div class="section-header" style="margin-bottom:0;">
-            <span class="section-title">Players in Room (<span id="onlinePlayerCount">1</span>/7)</span>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="felt-label" style="color:var(--text-muted);">Players in Room (<span id="onlinePlayerCount">1</span>/7)</span>
             <button id="addOnlineBotBtn" class="icon-btn hidden">+ Add Bot</button>
           </div>
           <div id="onlinePlayerList" class="player-list"></div>
@@ -905,8 +1041,8 @@
 
       <!-- Local Pass & Play Panel -->
       <div id="panelLocal" class="panel hidden">
-        <div class="section-header" style="margin-bottom:0;">
-          <span class="section-title">Local Players (2–7)</span>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="felt-label" style="color:var(--text-muted);">Local Players (2–7)</span>
           <button id="addLocalPlayerBtn" class="icon-btn">+ Add Player</button>
         </div>
         <div id="localPlayersList" class="player-list"></div>
@@ -914,68 +1050,54 @@
       </div>
     </section>
 
-    <!-- GAME TABLE -->
-    <section id="gameScreen" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <!-- Grill Tiles 21-36 -->
-      <div class="grill-section">
-        <div class="section-header">
-          <span class="section-title">Barbecue Grill — Tiles 21 to 36</span>
-          <span class="section-title" id="grillRemainingLabel">16 left</span>
-        </div>
-        <div id="grillGrid" class="grill-grid"></div>
-      </div>
+    <!-- TABLETOP GAME SCREEN -->
+    <section id="gameScreen" class="table-scene hidden">
+      <div class="table-frame">
+        <div class="table-felt">
+          <!-- Opponents seated across the top of the table -->
+          <div id="opponentsRail" class="opponents-rail"></div>
 
-      <!-- Active Turn & Dice -->
-      <div class="arena">
-        <div class="turn-banner">
-          <div class="turn-who">
-            <span class="turn-dot" id="turnDot"></span>
-            <span id="turnPlayerLabel">Player's Turn</span>
-          </div>
-          <div class="score-hud">
-            <div class="hud-chip">Score: <strong id="turnScoreVal">0</strong></div>
-            <div class="hud-chip warn" id="wormStatusChip">Need Worm</div>
-            <div class="hud-chip">Dice left: <strong id="diceLeftVal">8</strong></div>
-          </div>
-        </div>
-
-        <div class="dice-zone">
-          <div class="dice-box">
-            <div class="dice-box-label">
-              <span>Current Roll</span>
-              <span id="rollHint">Click Roll Dice to start</span>
+          <!-- Center of the table: Grill Tiles + Center Dice Rolling Area -->
+          <div class="table-center">
+            <div class="grill-center-wrap">
+              <div class="grill-header">
+                <span class="felt-label">Center Grill — Tiles 21 to 36</span>
+                <span class="felt-label" id="grillRemainingLabel">16 left</span>
+              </div>
+              <div id="grillGrid" class="grill-grid"></div>
             </div>
-            <div id="rolledDiceRow" class="dice-row"></div>
-          </div>
 
-          <div class="dice-box">
-            <div class="dice-box-label">
-              <span>Kept Dice</span>
-              <span id="keptHint">0 locked</span>
+            <div id="diceTableZone" class="dice-table-zone">
+              <div id="statusMsg" class="dice-zone-status">Roll the 8 dice onto the table!</div>
+              <div id="rolledDiceRow" class="rolled-dice-stage"></div>
             </div>
-            <div id="lockedDiceRow" class="dice-row"></div>
           </div>
-        </div>
 
-        <div class="action-bar">
-          <div id="statusMsg" class="status-msg">Roll the 8 dice to begin your turn.</div>
-          <div class="action-buttons" id="actionButtons">
-            <button id="rollBtn" class="btn btn-primary">🎲 Roll Dice</button>
-            <button id="claimBtn" class="btn btn-success hidden">Take Tile</button>
-            <button id="stealBtn" class="btn btn-danger hidden">Steal Tile</button>
+          <!-- Bottom User Seat + Kept Dice + Action Controls -->
+          <div id="bottomSeatDock" class="bottom-seat-dock">
+            <div id="mySeatSummary" class="my-seat-summary"></div>
+
+            <div class="kept-tray">
+              <div class="kept-tray-top">
+                <span class="felt-label" id="turnPlayerLabel">Your Turn</span>
+                <span class="hud-chip">Score: <strong id="turnScoreVal">0</strong></span>
+                <span class="hud-chip warn" id="wormStatusChip">Need Worm</span>
+                <span class="hud-chip">Dice left: <strong id="diceLeftVal">8</strong></span>
+              </div>
+              <div id="lockedDiceRow" class="kept-dice-row"></div>
+            </div>
+
+            <div class="dock-actions">
+              <button id="handModeBtn" class="icon-btn" title="Toggle mouse/touch shake-to-roll mode" style="padding:10px 12px;">✋ Hand Roll: ON</button>
+              <button id="rollBtn" class="btn btn-primary">🎲 Roll 8 Dice</button>
+              <button id="claimBtn" class="btn btn-success hidden">Take Tile</button>
+              <button id="stealBtn" class="btn btn-danger hidden">Steal Tile</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Players & Stacks -->
-      <div>
-        <div class="section-header">
-          <span class="section-title">Players &amp; Tile Stacks</span>
-        </div>
-        <div id="playersGrid" class="players-grid"></div>
-      </div>
-
-      <!-- Log -->
+      <!-- Compact Activity Log -->
       <div id="logBar" class="log-bar"></div>
     </section>
   </main>
@@ -1026,17 +1148,30 @@
       return 4;
     };
 
-    const wormSvg = (size = 14, color = '#dc2626') => `
-      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M4.5 16.5C4.5 13.5 7 12.5 8.5 14C10 15.5 12 15.5 13 13C14 10.5 16 9.5 17.5 10.5C19 11.5 20 9.5 19.5 7.5"
-              stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="19.3" cy="6.8" r="1.4" fill="${color}"/>
+    // Plump, vibrant worm SVG that reads clearly at larger sizes
+    const wormSvg = (size = 20, color = '#dc2626') => `
+      <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4.5 20.5C4.5 16.5 7.5 14.8 9.8 16.8C12 18.8 14.5 18.6 16 15.2C17.5 11.8 19.8 10.5 21.8 11.8C23.5 12.9 24.4 10.2 23.4 7.6"
+              stroke="${color}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.2 19.6C5.6 17.2 7.8 16.2 9.6 17.6"
+              stroke="rgba(255,255,255,0.42)" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="23.2" cy="7.2" r="2.6" fill="${color}"/>
+        <circle cx="23.9" cy="6.6" r="0.85" fill="#ffffff"/>
       </svg>`;
 
-    document.getElementById('brandIcon').innerHTML = wormSvg(20, '#ffffff');
+    document.getElementById('brandIcon').innerHTML = wormSvg(22, '#ffffff');
 
     const dieValue = (face) => (face === 'W' ? 5 : Number(face));
-    const randomFace = () => FACES[Math.floor(Math.random() * FACES.length)];
+    const randomFace = (rng = Math.random) => FACES[Math.floor(rng() * FACES.length)];
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
     const randomRoomCode = () => {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = '';
@@ -1070,9 +1205,14 @@
 
     const sfx = {
       roll: () => {
-        for (let i = 0; i < 4; i++) playTone(220 + Math.random() * 240, 0.05, 'triangle', 0.06, i * 0.045);
+        for (let i = 0; i < 6; i++) {
+          playTone(190 + Math.random() * 260, 0.045, 'triangle', 0.06, i * 0.065);
+        }
       },
-      pick: () => playTone(520, 0.09, 'sine', 0.08),
+      rattle: () => {
+        playTone(260 + Math.random() * 220, 0.032, 'triangle', 0.045, 0);
+      },
+      pick: () => playTone(540, 0.09, 'sine', 0.08),
       claim: () => {
         playTone(523, 0.1, 'triangle', 0.09, 0);
         playTone(659, 0.14, 'triangle', 0.09, 0.09);
@@ -1098,28 +1238,29 @@
       const grill = {};
       for (let v = 21; v <= 36; v++) grill[v] = 'grill';
       return {
-        mode, // 'online' | 'solo' | 'local'
-        status: 'playing', // 'playing' | 'gameover'
+        mode,
+        status: 'playing',
         grill,
         players: players.map((p, idx) => ({
           id: p.id,
           name: p.name,
           isBot: !!p.isBot,
           color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-          stack: [] // array of tile numbers; last element is top tile
+          stack: []
         })),
         currentPlayerIdx: 0,
         turn: freshTurn(),
-        lastEvent: 'Game started! Roll the dice to begin.',
-        lastEventType: 'info', // 'info' | 'good' | 'bust'
+        lastEvent: 'Roll the 8 dice onto the table!',
+        lastEventType: 'info',
         rollSeq: 0,
+        lastThrow: null, // { vx, vy, hand: boolean }
         log: ['Game started!']
       };
     }
 
     function freshTurn() {
       return {
-        phase: 'ready_to_roll', // 'ready_to_roll' | 'choose_face' | 'decide' | 'bust_pause'
+        phase: 'ready_to_roll',
         remainingDice: 8,
         currentRoll: [],
         lockedDice: [],
@@ -1141,7 +1282,6 @@
       const score = getTurnScore(turn);
       if (score < 21) return { grillTile: null, stealTargets: [] };
 
-      // Check stealable opponent top tiles (exact match)
       const stealTargets = [];
       players.forEach((p, idx) => {
         if (idx !== currentPlayerIdx && p.stack.length > 0) {
@@ -1150,7 +1290,6 @@
         }
       });
 
-      // Check highest available grill tile <= score
       let grillTile = null;
       for (let v = Math.min(score, 36); v >= 21; v--) {
         if (grill[v] === 'grill') {
@@ -1193,7 +1332,6 @@
         const returned = player.stack.pop();
         state.grill[returned] = 'grill';
 
-        // Find highest face-up grill tile
         let highest = null;
         for (let v = 36; v >= 21; v--) {
           if (state.grill[v] === 'grill') {
@@ -1217,16 +1355,23 @@
       advanceTurn(state);
     }
 
-    function doRoll(state) {
+    function doRoll(state, throwData = null) {
       if (state.status !== 'playing') return false;
       const { turn } = state;
       if (turn.phase !== 'ready_to_roll' && turn.phase !== 'decide') return false;
       if (turn.remainingDice <= 0) return false;
 
+      const rng = (throwData && typeof throwData.seed === 'number')
+        ? mulberry32(throwData.seed)
+        : Math.random;
+
       const rolled = [];
-      for (let i = 0; i < turn.remainingDice; i++) rolled.push(randomFace());
+      for (let i = 0; i < turn.remainingDice; i++) rolled.push(randomFace(rng));
       turn.currentRoll = rolled;
       state.rollSeq += 1;
+      state.lastThrow = throwData && throwData.hand
+        ? { vx: throwData.vx || 0, vy: throwData.vy || 0, hand: true }
+        : null;
 
       const hasSelectable = rolled.some((f) => !turn.lockedFaces.includes(f));
       if (!hasSelectable) {
@@ -1239,7 +1384,8 @@
 
       turn.phase = 'choose_face';
       const player = state.players[state.currentPlayerIdx];
-      state.lastEvent = `${player.name} rolled ${rolled.length} ${rolled.length === 1 ? 'die' : 'dice'}. Pick a symbol to keep.`;
+      const how = state.lastThrow ? 'shook & tossed' : 'rolled';
+      state.lastEvent = `${player.name} ${how} ${rolled.length} ${rolled.length === 1 ? 'die' : 'dice'} — pick a symbol to keep.`;
       state.lastEventType = 'info';
       return 'rolled';
     }
@@ -1361,7 +1507,6 @@
         if (grillTile !== null) {
           if (turn.remainingDice === 0) return { type: 'claim' };
           const worms = wormCountForTile(grillTile);
-          // Stop if high-worm tile or few dice left
           if (worms >= 3) return { type: 'claim' };
           if (turn.remainingDice <= 2) return { type: 'claim' };
           if (worms >= 2 && turn.remainingDice <= 3) return { type: 'claim' };
@@ -1379,6 +1524,23 @@
     let gameState = null;
     let botTimer = null;
     let bustPauseTimer = null;
+    let diceCycleTimers = [];
+    let handRollEnabled = true;
+
+    const shakeState = {
+      active: false,
+      pointerId: null,
+      lastX: 0,
+      lastY: 0,
+      lastTime: 0,
+      vx: 0,
+      vy: 0,
+      prevDx: 0,
+      prevDy: 0,
+      energy: 0,
+      hash: 2166136261,
+      lastRattleAt: 0
+    };
 
     const net = {
       active: false,
@@ -1388,7 +1550,7 @@
       selfId: '',
       myName: '',
       hostId: '',
-      lobbyPlayers: [], // [{ id, name, isBot }]
+      lobbyPlayers: [],
       sendState: null,
       sendLobby: null,
       sendAct: null,
@@ -1449,18 +1611,15 @@
         net.sendHello = sendHello;
         net.lobbyPlayers = asHost ? [{ id: selfId, name, isBot: false }] : [];
 
-        // Update URL with ?room=CODE without reloading
         const url = new URL(window.location.href);
         url.searchParams.set('room', cleanCode);
         window.history.replaceState({}, '', url);
 
         room.onPeerJoin((peerId) => {
           if (net.isHost) {
-            // Send current lobby or game state to new peer
             sendLobby({ hostId: selfId, players: net.lobbyPlayers }, peerId);
             if (gameState) sendState(gameState, peerId);
           } else {
-            // Announce ourselves to peers (host will pick it up)
             sendHello({ name: net.myName }, peerId);
           }
         });
@@ -1484,7 +1643,6 @@
         onHello((data, peerId) => {
           if (!net.isHost) return;
           if (gameState) {
-            // Rejoining or late peer gets current state
             sendState(gameState, peerId);
             return;
           }
@@ -1521,7 +1679,6 @@
           executeAuthoritativeAction(action);
         });
 
-        // Show waiting room UI
         document.getElementById('onlineJoinView').classList.add('hidden');
         document.getElementById('onlineWaitingView').classList.remove('hidden');
         document.getElementById('displayRoomCode').textContent = cleanCode;
@@ -1529,7 +1686,6 @@
         renderOnlineLobby();
 
         if (!asHost) {
-          // Periodically say hello until host responds
           const helloLoop = setInterval(() => {
             if (!net.active || net.hostId || gameState) {
               clearInterval(helloLoop);
@@ -1600,6 +1756,20 @@
       return true;
     }
 
+    function getBottomSeatIndex() {
+      if (!gameState) return 0;
+      if (gameState.mode === 'online') {
+        const idx = gameState.players.findIndex((p) => p.id === net.selfId);
+        return idx !== -1 ? idx : 0;
+      }
+      if (gameState.mode === 'solo') {
+        const idx = gameState.players.findIndex((p) => !p.isBot);
+        return idx !== -1 ? idx : 0;
+      }
+      // Local pass-and-play: active player sits at the bottom!
+      return gameState.currentPlayerIdx;
+    }
+
     function dispatchAction(action) {
       if (!gameState || gameState.status !== 'playing') return;
       if (gameState.mode === 'online' && !net.isHost) {
@@ -1618,7 +1788,7 @@
       let animateRoll = false;
 
       if (action.type === 'roll') {
-        result = doRoll(gameState);
+        result = doRoll(gameState, action.throwData || null);
         animateRoll = !!result;
         if (result === 'rolled') sfx.roll();
         else if (result === 'bust_roll') {
@@ -1632,7 +1802,7 @@
             broadcastState();
             renderGame(false);
             scheduleBotIfNeeded();
-          }, 1450);
+          }, 1550);
           return;
         }
       } else if (action.type === 'pick') {
@@ -1667,7 +1837,7 @@
         if (!gameState || gameState.status !== 'playing') return;
         const move = chooseBotAction(gameState);
         if (move) executeAuthoritativeAction(move);
-      }, 850);
+      }, 950);
     }
 
     /* ============================================================
@@ -1682,13 +1852,11 @@
       }
     }
 
-    function renderDieHtml(face, classes = '') {
+    function renderDieInnerHtml(face, isLocked = false) {
       if (face === 'W') {
         return `
-          <div class="die ${classes}" data-face="W">
-            ${wormSvg(30, '#dc2626')}
-            <span class="die-worm-val">5</span>
-          </div>`;
+          ${wormSvg(isLocked ? 28 : 38, '#dc2626')}
+          <span class="die-worm-val">5</span>`;
       }
       const pipMap = {
         1: [4],
@@ -1700,25 +1868,93 @@
       const cells = Array.from({ length: 9 }, (_, i) =>
         pipMap[face].includes(i) ? '<span class="pip"></span>' : '<span></span>'
       ).join('');
+      return `<div class="pips">${cells}</div>`;
+    }
+
+    function renderDieHtml(face, classes = '', styleAttr = '') {
+      const isLocked = classes.includes('locked-die');
       return `
-        <div class="die ${classes}" data-face="${face}">
-          <div class="pips">${cells}</div>
+        <div class="die ${classes}" data-face="${face}" ${styleAttr ? `style="${styleAttr}"` : ''}>
+          ${renderDieInnerHtml(face, isLocked)}
         </div>`;
     }
 
-    function renderTileWorms(count, muted = false) {
-      const color = muted ? 'rgba(255,255,255,0.18)' : (count === 4 ? '#dc2626' : count === 3 ? '#ea580c' : count === 2 ? '#d97706' : '#059669');
-      return Array.from({ length: count }, () => wormSvg(13, color)).join('');
+    function renderTileWorms(count, muted = false, mini = false) {
+      const color = muted
+        ? 'rgba(255,255,255,0.18)'
+        : (count === 4 ? '#dc2626' : count === 3 ? '#ea580c' : count === 2 ? '#d97706' : '#059669');
+      const size = mini
+        ? (count >= 3 ? 16 : 19)
+        : (count === 1 ? 28 : count === 2 ? 24 : count === 3 ? 21 : 19);
+      return Array.from({ length: count }, () => wormSvg(size, color)).join('');
+    }
+
+    function clearDiceCycleTimers() {
+      diceCycleTimers.forEach((t) => clearInterval(t));
+      diceCycleTimers = [];
     }
 
     function renderGame(animateRoll = false) {
       if (!gameState) return;
+      clearDiceCycleTimers();
+
       const { grill, players, currentPlayerIdx, turn, status } = gameState;
       const activePlayer = players[currentPlayerIdx];
+      const bottomIdx = getBottomSeatIndex();
       const canAct = isMyTurn();
       const { grillTile, stealTargets } = getClaimOptions(gameState);
 
-      // 1. Grill
+      // 1. Opponents seated across the top of the table
+      const opponentsRail = document.getElementById('opponentsRail');
+      const opponentIndices = [];
+      for (let offset = 1; offset < players.length; offset++) {
+        opponentIndices.push((bottomIdx + offset) % players.length);
+      }
+
+      opponentsRail.innerHTML = opponentIndices
+        .map((idx) => {
+          const p = players[idx];
+          const worms = p.stack.reduce((s, t) => s + wormCountForTile(t), 0);
+          const topTile = p.stack.length ? p.stack[p.stack.length - 1] : null;
+          const isTurn = idx === currentPlayerIdx && status === 'playing';
+          const isStealable = canAct && turn.phase === 'decide' && stealTargets.some((t) => t.playerIdx === idx);
+
+          const tileHtml = topTile
+            ? `
+              <div class="p-stack-wrap">
+                <div class="tile mini-tile">
+                  ${isStealable ? '<span class="tile-badge steal">STEAL</span>' : ''}
+                  <div class="tile-num">${topTile}</div>
+                  <div class="tile-divider"></div>
+                  <div class="tile-worms ${wormCountForTile(topTile) === 4 ? 'worms-4' : ''}">${renderTileWorms(wormCountForTile(topTile), false, true)}</div>
+                </div>
+                <span class="stack-count">×${p.stack.length}</span>
+              </div>`
+            : `<div class="empty-stack">No<br>tiles</div>`;
+
+          return `
+            <div class="seat-card ${isTurn ? 'active-turn' : ''} ${isStealable ? 'stealable' : ''}" ${isStealable ? `data-steal="${idx}"` : ''}>
+              <div class="seat-info">
+                <div class="seat-name">
+                  <span style="width:10px;height:10px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
+                  <span>${escapeHtml(p.name)}${p.isBot ? ' 🤖' : ''}</span>
+                </div>
+                <div class="seat-meta">
+                  <span><strong>${worms}</strong> 🪱</span>
+                  <span>•</span>
+                  <span>${p.stack.length} ${p.stack.length === 1 ? 'tile' : 'tiles'}</span>
+                </div>
+              </div>
+              ${tileHtml}
+            </div>`;
+        })
+        .join('');
+
+      opponentsRail.querySelectorAll('[data-steal]').forEach((card) => {
+        card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
+      });
+
+      // 2. Center Grill Tiles 21-36
       const grillEl = document.getElementById('grillGrid');
       let remainingGrill = 0;
       let grillHtml = '';
@@ -1728,11 +1964,12 @@
         const isClaimable = canAct && turn.phase === 'decide' && grillTile === v;
         const cls = st === 'flipped' ? 'flipped' : st === 'taken' ? 'taken' : (isClaimable ? 'claimable' : '');
         const worms = wormCountForTile(v);
+        const wormCls = worms === 4 ? 'worms-4' : '';
 
         if (st === 'taken') {
           grillHtml += `
             <div class="tile taken">
-              <div class="tile-num" style="opacity:0.45;">${v}</div>
+              <div class="tile-num" style="opacity:0.4;">${v}</div>
               <div class="tile-divider"></div>
               <div class="tile-worms"></div>
             </div>`;
@@ -1741,7 +1978,7 @@
             <div class="tile flipped" title="Removed from game">
               <div class="tile-num">${v}</div>
               <div class="tile-divider"></div>
-              <div class="tile-worms">${renderTileWorms(worms, true)}</div>
+              <div class="tile-worms ${wormCls}">${renderTileWorms(worms, true)}</div>
             </div>`;
         } else {
           grillHtml += `
@@ -1749,62 +1986,99 @@
               ${isClaimable ? '<span class="tile-badge">TAKE</span>' : ''}
               <div class="tile-num">${v}</div>
               <div class="tile-divider"></div>
-              <div class="tile-worms">${renderTileWorms(worms)}</div>
+              <div class="tile-worms ${wormCls}">${renderTileWorms(worms)}</div>
             </div>`;
         }
       }
       grillEl.innerHTML = grillHtml;
       document.getElementById('grillRemainingLabel').textContent = `${remainingGrill} left`;
 
-      // Bind grill claim clicks
       grillEl.querySelectorAll('[data-claim="grill"]').forEach((el) => {
         el.addEventListener('click', () => dispatchAction({ type: 'claim' }));
       });
 
-      // 2. Turn HUD
-      document.getElementById('turnDot').style.background = activePlayer.color;
-      document.getElementById('turnDot').style.boxShadow = `0 0 10px ${activePlayer.color}`;
-      const youSuffix = (gameState.mode === 'online' && activePlayer.id === net.selfId) ? ' (You)' : (activePlayer.isBot ? ' 🤖' : '');
-      document.getElementById('turnPlayerLabel').textContent = `${activePlayer.name}${youSuffix}'s Turn`;
-
-      const score = getTurnScore(turn);
-      document.getElementById('turnScoreVal').textContent = score;
-      document.getElementById('diceLeftVal').textContent = turn.remainingDice;
-
-      const wormChip = document.getElementById('wormStatusChip');
-      if (hasWorm(turn)) {
-        wormChip.textContent = '✓ Worm Kept';
-        wormChip.className = 'hud-chip ok';
-      } else {
-        wormChip.textContent = 'Need Worm';
-        wormChip.className = 'hud-chip warn';
-      }
-
-      // 3. Rolled Dice
+      // 3. Center Dice Rolling Stage (directional throw from roller's side!)
+      const diceTableZone = document.getElementById('diceTableZone');
       const rolledRow = document.getElementById('rolledDiceRow');
+      const statusEl = document.getElementById('statusMsg');
+      statusEl.textContent = gameState.lastEvent;
+      statusEl.className = `dice-zone-status ${gameState.lastEventType === 'bust' ? 'bust' : gameState.lastEventType === 'good' ? 'good' : ''}`;
+
+      const canRollNow = canAct && (turn.phase === 'ready_to_roll' || (turn.phase === 'decide' && turn.remainingDice > 0));
+      diceTableZone.classList.toggle('can-shake', handRollEnabled && canRollNow);
+      if (!canRollNow) diceTableZone.classList.remove('shaking');
+
       if (turn.currentRoll.length === 0) {
-        rolledRow.innerHTML = `<span style="color:var(--text-muted); font-size:0.86rem;">${
-          turn.phase === 'ready_to_roll'
-            ? 'Ready to roll 8 dice'
-            : turn.remainingDice > 0
-              ? `Roll ${turn.remainingDice} remaining ${turn.remainingDice === 1 ? 'die' : 'dice'} or claim a tile`
-              : 'No dice remaining'
-        }</span>`;
-        document.getElementById('rollHint').textContent = turn.phase === 'ready_to_roll' ? 'Press Roll Dice' : 'Decide next move';
+        const shakePrompt = (handRollEnabled && canRollNow)
+          ? `<div class="shake-hint-pill">✋ Hold &amp; shake mouse/finger here to roll — or click Roll Dice</div>`
+          : '';
+        rolledRow.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <span style="color:rgba(255,255,255,0.58); font-size:0.9rem; font-weight:600;">${
+            turn.phase === 'ready_to_roll'
+              ? (canAct ? 'Ready to roll 8 dice onto the table' : `Waiting for ${escapeHtml(activePlayer.name)} to roll…`)
+              : turn.remainingDice > 0
+                ? `Roll ${turn.remainingDice} remaining ${turn.remainingDice === 1 ? 'die' : 'dice'} or claim a tile`
+                : 'No dice left — claim a tile!'
+          }</span>
+          ${shakePrompt}
+        </div>`;
       } else {
+        // Determine throw origin direction based on who rolled + hand throw velocity
+        const fromBottom = currentPlayerIdx === bottomIdx;
+        let oppHorizontalBias = 0;
+        if (!fromBottom && opponentIndices.length > 1) {
+          const oppPos = opponentIndices.indexOf(currentPlayerIdx);
+          const ratio = opponentIndices.length === 1 ? 0 : (oppPos / (opponentIndices.length - 1)) * 2 - 1;
+          oppHorizontalBias = Math.round(ratio * 140);
+        }
+        const handThrow = gameState.lastThrow && gameState.lastThrow.hand ? gameState.lastThrow : null;
+        const handVx = handThrow ? Math.max(-180, Math.min(180, handThrow.vx * 110)) : 0;
+        const handVy = handThrow ? Math.max(-120, Math.min(120, handThrow.vy * 80)) : 0;
+
         const sortedRoll = [...turn.currentRoll].sort((a, b) => (a === 'W' ? 6 : a) - (b === 'W' ? 6 : b));
         rolledRow.innerHTML = sortedRoll
-          .map((face) => {
+          .map((face, i) => {
             const alreadyLocked = turn.lockedFaces.includes(face);
             const cls = [
-              animateRoll ? 'rolling' : '',
+              animateRoll ? 'throwing' : '',
               alreadyLocked ? 'disabled-face' : (canAct && turn.phase === 'choose_face' ? 'selectable' : '')
             ].join(' ');
-            return renderDieHtml(face, cls);
+
+            // Organic scatter on the table felt
+            const seed = (gameState.rollSeq * 31 + i * 17) % 100;
+            const landRot = ((seed % 25) - 12);
+            const landX = (((seed * 7) % 13) - 6) + Math.round(handVx * 0.08);
+            const landY = (((seed * 11) % 15) - 7) + Math.round(handVy * 0.06);
+            const spreadX = (i - (sortedRoll.length - 1) / 2) * -18 + (fromBottom ? -Math.round(handVx * 0.85) : oppHorizontalBias);
+            const fromY = (fromBottom ? 190 : -190) - Math.round(handVy * 0.5);
+            const spinBoost = handThrow ? Math.round(Math.hypot(handVx, handVy) * 1.1) : 0;
+            const spinStart = (i % 2 === 0 ? 1 : -1) * (240 + (seed % 180) + spinBoost);
+            const delay = i * 42;
+
+            const styleAttr = `--from-x:${spreadX}px;--from-y:${fromY}px;--spin-start:${spinStart}deg;--land-rot:${landRot}deg;--land-x:${landX}px;--land-y:${landY}px;--delay:${delay}ms;`;
+            return renderDieHtml(face, cls, styleAttr);
           })
           .join('');
-        document.getElementById('rollHint').textContent =
-          turn.phase === 'bust_pause' ? 'BUST!' : (canAct ? 'Click a die to keep all matching' : 'Waiting for choice…');
+
+        // Rapid face-cycling while dice tumble onto the table
+        if (animateRoll) {
+          const dieEls = rolledRow.querySelectorAll('.die');
+          dieEls.forEach((dieEl, i) => {
+            const finalFace = dieEl.dataset.face === 'W' ? 'W' : Number(dieEl.dataset.face);
+            let ticks = 0;
+            const maxTicks = 5 + (i % 3);
+            const interval = setInterval(() => {
+              ticks++;
+              if (ticks >= maxTicks) {
+                clearInterval(interval);
+                dieEl.innerHTML = renderDieInnerHtml(finalFace, false);
+              } else {
+                dieEl.innerHTML = renderDieInnerHtml(randomFace(), false);
+              }
+            }, 65);
+            diceCycleTimers.push(interval);
+          });
+        }
 
         if (canAct && turn.phase === 'choose_face') {
           rolledRow.querySelectorAll('.die.selectable').forEach((dieEl) => {
@@ -1820,20 +2094,65 @@
         }
       }
 
-      // 4. Locked Dice
+      // 4. Bottom Seat Dock (Your seat + Kept Dice + Controls)
+      const me = players[bottomIdx];
+      const myWorms = me.stack.reduce((s, t) => s + wormCountForTile(t), 0);
+      const myTop = me.stack.length ? me.stack[me.stack.length - 1] : null;
+      const bottomDock = document.getElementById('bottomSeatDock');
+      bottomDock.classList.toggle('active-turn', currentPlayerIdx === bottomIdx && status === 'playing');
+
+      const myTileHtml = myTop
+        ? `
+          <div class="p-stack-wrap">
+            <div class="tile mini-tile">
+              <div class="tile-num">${myTop}</div>
+              <div class="tile-divider"></div>
+              <div class="tile-worms ${wormCountForTile(myTop) === 4 ? 'worms-4' : ''}">${renderTileWorms(wormCountForTile(myTop), false, true)}</div>
+            </div>
+            <span class="stack-count">×${me.stack.length}</span>
+          </div>`
+        : `<div class="empty-stack">No<br>tiles</div>`;
+
+      document.getElementById('mySeatSummary').innerHTML = `
+        ${myTileHtml}
+        <div class="seat-info">
+          <div class="seat-name" style="font-size:1rem;">
+            <span style="width:11px;height:11px;border-radius:50%;background:${me.color};flex-shrink:0;"></span>
+            <span>${escapeHtml(me.name)}${gameState.mode === 'online' ? ' (You)' : ''}</span>
+          </div>
+          <div class="seat-meta">
+            <span><strong>${myWorms}</strong> 🪱</span>
+            <span>•</span>
+            <span>${me.stack.length} ${me.stack.length === 1 ? 'tile' : 'tiles'}</span>
+          </div>
+        </div>`;
+
+      // Turn HUD inside kept tray
+      const turnLabel = currentPlayerIdx === bottomIdx
+        ? `${activePlayer.name}'s Turn`
+        : `${activePlayer.name}${activePlayer.isBot ? ' 🤖' : ''}'s Turn`;
+      document.getElementById('turnPlayerLabel').textContent = turnLabel;
+      document.getElementById('turnScoreVal').textContent = getTurnScore(turn);
+      document.getElementById('diceLeftVal').textContent = turn.remainingDice;
+
+      const wormChip = document.getElementById('wormStatusChip');
+      if (hasWorm(turn)) {
+        wormChip.textContent = '✓ Worm Kept';
+        wormChip.className = 'hud-chip ok';
+      } else {
+        wormChip.textContent = 'Need Worm';
+        wormChip.className = 'hud-chip warn';
+      }
+
+      // Kept Dice Row
       const lockedRow = document.getElementById('lockedDiceRow');
       if (turn.lockedDice.length === 0) {
-        lockedRow.innerHTML = '<span style="color:var(--text-muted); font-size:0.86rem;">None yet</span>';
+        lockedRow.innerHTML = '<span style="color:rgba(255,255,255,0.45); font-size:0.84rem;">Kept dice appear here</span>';
       } else {
         lockedRow.innerHTML = turn.lockedDice.map((f) => renderDieHtml(f, 'locked-die')).join('');
       }
-      document.getElementById('keptHint').textContent = `${turn.lockedDice.length} locked`;
 
-      // 5. Status & Action Buttons
-      const statusEl = document.getElementById('statusMsg');
-      statusEl.textContent = gameState.lastEvent;
-      statusEl.className = `status-msg ${gameState.lastEventType === 'bust' ? 'bust' : gameState.lastEventType === 'good' ? 'good' : ''}`;
-
+      // Action Buttons
       const rollBtn = document.getElementById('rollBtn');
       const claimBtn = document.getElementById('claimBtn');
       const stealBtn = document.getElementById('stealBtn');
@@ -1858,56 +2177,11 @@
         stealBtn.classList.add('hidden');
       }
 
-      // 6. Players Grid
-      const playersGrid = document.getElementById('playersGrid');
-      playersGrid.innerHTML = players
-        .map((p, idx) => {
-          const worms = p.stack.reduce((s, t) => s + wormCountForTile(t), 0);
-          const topTile = p.stack.length ? p.stack[p.stack.length - 1] : null;
-          const isTurn = idx === currentPlayerIdx && status === 'playing';
-          const isStealable = canAct && turn.phase === 'decide' && stealTargets.some((t) => t.playerIdx === idx);
-          const isMe = gameState.mode === 'online' && p.id === net.selfId;
-
-          const tileHtml = topTile
-            ? `
-              <div class="p-stack-wrap">
-                <div class="tile mini-tile">
-                  ${isStealable ? '<span class="tile-badge steal">STEAL</span>' : ''}
-                  <div class="tile-num">${topTile}</div>
-                  <div class="tile-divider"></div>
-                  <div class="tile-worms">${renderTileWorms(wormCountForTile(topTile))}</div>
-                </div>
-                <span class="stack-count">×${p.stack.length}</span>
-              </div>`
-            : `<div class="empty-stack">No tiles</div>`;
-
-          return `
-            <div class="player-card ${isTurn ? 'active-turn' : ''} ${isStealable ? 'stealable' : ''}" ${isStealable ? `data-steal="${idx}"` : ''}>
-              <div class="p-info">
-                <div class="p-name">
-                  <span style="width:10px;height:10px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
-                  <span>${escapeHtml(p.name)}${isMe ? ' (You)' : ''}${p.isBot ? ' 🤖' : ''}</span>
-                </div>
-                <div class="p-stats">
-                  <span><strong>${worms}</strong> 🪱</span>
-                  <span>•</span>
-                  <span>${p.stack.length} ${p.stack.length === 1 ? 'tile' : 'tiles'}</span>
-                </div>
-              </div>
-              ${tileHtml}
-            </div>`;
-        })
-        .join('');
-
-      playersGrid.querySelectorAll('[data-steal]').forEach((card) => {
-        card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
-      });
-
-      // 7. Log
+      // 5. Log
       const logBar = document.getElementById('logBar');
-      logBar.innerHTML = gameState.log.map((l) => `<div class="log-entry">• ${escapeHtml(l)}</div>`).join('');
+      logBar.innerHTML = gameState.log.map((l) => `<div>• ${escapeHtml(l)}</div>`).join('');
 
-      // 8. Game Over Modal
+      // 6. Game Over Modal
       const overModal = document.getElementById('gameOverModal');
       if (status === 'gameover') {
         const ranked = getRankings(players);
@@ -2003,7 +2277,6 @@
       document.getElementById('addLocalPlayerBtn').disabled = localSetupPlayers.length >= 7;
     }
 
-    // Mode tabs
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('active'));
@@ -2015,7 +2288,6 @@
       });
     });
 
-    // Online buttons
     document.getElementById('createRoomBtn').addEventListener('click', () => {
       const name = document.getElementById('onlineName').value.trim() || 'Host';
       const code = document.getElementById('roomCodeInput').value.trim() || randomRoomCode();
@@ -2063,7 +2335,6 @@
     document.getElementById('copyLinkBtn').addEventListener('click', copyInviteLink);
     document.getElementById('roomPill').addEventListener('click', copyInviteLink);
 
-    // Solo button
     document.getElementById('startSoloBtn').addEventListener('click', () => {
       leaveOnlineRoom(true);
       const name = document.getElementById('soloName').value.trim() || 'You';
@@ -2078,7 +2349,6 @@
       scheduleBotIfNeeded();
     });
 
-    // Local Pass & Play buttons
     document.getElementById('addLocalPlayerBtn').addEventListener('click', () => {
       if (localSetupPlayers.length >= 7) return;
       const n = localSetupPlayers.length + 1;
@@ -2098,11 +2368,128 @@
       renderGame(false);
     });
 
-    // Game Action buttons
     document.getElementById('rollBtn').addEventListener('click', () => dispatchAction({ type: 'roll' }));
     document.getElementById('claimBtn').addEventListener('click', () => dispatchAction({ type: 'claim' }));
 
-    // Header & Modals
+    // Hand Roll (Mouse / Touch Shake-to-Roll) Toggle & Pointer Engine
+    const handModeBtn = document.getElementById('handModeBtn');
+    handModeBtn.addEventListener('click', () => {
+      handRollEnabled = !handRollEnabled;
+      handModeBtn.textContent = handRollEnabled ? '✋ Hand Roll: ON' : '✋ Hand Roll: OFF';
+      if (gameState) renderGame(false);
+    });
+
+    const diceTableZoneEl = document.getElementById('diceTableZone');
+
+    function canShakeNow() {
+      if (!handRollEnabled || !gameState || !isMyTurn()) return false;
+      const { phase, remainingDice } = gameState.turn;
+      return phase === 'ready_to_roll' || (phase === 'decide' && remainingDice > 0);
+    }
+
+    function mixEntropy(val) {
+      shakeState.hash ^= (val | 0);
+      shakeState.hash = Math.imul(shakeState.hash, 16777619) >>> 0;
+    }
+
+    diceTableZoneEl.addEventListener('pointerdown', (e) => {
+      if (!canShakeNow()) return;
+      if (e.target.closest('.die')) return;
+      e.preventDefault();
+      diceTableZoneEl.setPointerCapture(e.pointerId);
+
+      shakeState.active = true;
+      shakeState.pointerId = e.pointerId;
+      shakeState.lastX = e.clientX;
+      shakeState.lastY = e.clientY;
+      shakeState.lastTime = performance.now();
+      shakeState.vx = 0;
+      shakeState.vy = 0;
+      shakeState.prevDx = 0;
+      shakeState.prevDy = 0;
+      shakeState.energy = 0;
+      shakeState.hash = (2166136261 ^ Math.round(e.clientX * 13) ^ Math.round(e.clientY * 29) ^ (Date.now() & 0xffff)) >>> 0;
+      shakeState.lastRattleAt = 0;
+
+      diceTableZoneEl.classList.add('shaking');
+      const count = gameState.turn.remainingDice;
+      document.getElementById('rolledDiceRow').innerHTML = `
+        <div id="shakeCup" class="shake-cup">
+          <div class="shake-cup-dice">${'🎲'.repeat(Math.min(count, 4))} <span style="font-size:0.95rem; font-weight:800;">×${count}</span></div>
+          <div style="font-size:0.82rem; font-weight:700; color:#fde68a;">Shake left/right or up/down, then release!</div>
+          <div class="shake-meter"><div id="shakeMeterFill" class="shake-meter-fill"></div></div>
+        </div>`;
+    });
+
+    diceTableZoneEl.addEventListener('pointermove', (e) => {
+      if (!shakeState.active || e.pointerId !== shakeState.pointerId) return;
+      const now = performance.now();
+      const dt = Math.max(4, now - shakeState.lastTime);
+      const dx = e.clientX - shakeState.lastX;
+      const dy = e.clientY - shakeState.lastY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 1.5) {
+        // Mix real hand movement (dx, dy, speed, timing) into FNV-1a entropy hash
+        mixEntropy(Math.round(dx * 10));
+        mixEntropy(Math.round(dy * 10));
+        mixEntropy(Math.round(now * 3));
+
+        shakeState.vx = dx / dt;
+        shakeState.vy = dy / dt;
+
+        // Bonus rattle when reversing direction (left-right or up-down shake)
+        const reversed = (dx * shakeState.prevDx < -4) || (dy * shakeState.prevDy < -4);
+        shakeState.energy = Math.min(100, shakeState.energy + dist * 0.35 + (reversed ? 14 : 0));
+        shakeState.prevDx = dx;
+        shakeState.prevDy = dy;
+
+        const cup = document.getElementById('shakeCup');
+        if (cup) {
+          const offsetX = Math.max(-36, Math.min(36, dx * 1.4));
+          const offsetY = Math.max(-24, Math.min(24, dy * 1.4));
+          const rot = Math.max(-18, Math.min(18, dx * 0.7));
+          cup.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${rot}deg)`;
+        }
+        const fill = document.getElementById('shakeMeterFill');
+        if (fill) fill.style.width = `${Math.round(shakeState.energy)}%`;
+
+        if ((reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
+          sfx.rattle();
+          shakeState.lastRattleAt = now;
+        }
+      }
+
+      shakeState.lastX = e.clientX;
+      shakeState.lastY = e.clientY;
+      shakeState.lastTime = now;
+    });
+
+    function finishShake(e) {
+      if (!shakeState.active || e.pointerId !== shakeState.pointerId) return;
+      shakeState.active = false;
+      diceTableZoneEl.classList.remove('shaking');
+      try { diceTableZoneEl.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      // Mix final release position & timestamp
+      mixEntropy(Math.round(e.clientX * 7));
+      mixEntropy(Math.round(e.clientY * 11));
+      mixEntropy(Math.round(performance.now() * 5));
+
+      dispatchAction({
+        type: 'roll',
+        throwData: {
+          seed: shakeState.hash >>> 0,
+          vx: Number(shakeState.vx.toFixed(3)),
+          vy: Number(shakeState.vy.toFixed(3)),
+          hand: true
+        }
+      });
+    }
+
+    diceTableZoneEl.addEventListener('pointerup', finishShake);
+    diceTableZoneEl.addEventListener('pointercancel', finishShake);
+
     document.getElementById('soundBtn').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
       e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
@@ -2121,6 +2508,7 @@
     document.getElementById('menuBtn').addEventListener('click', () => {
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
+      clearDiceCycleTimers();
       gameState = null;
       showScreen('lobby');
     });
@@ -2137,6 +2525,7 @@
     document.getElementById('backToMenuBtn').addEventListener('click', () => {
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
+      clearDiceCycleTimers();
       gameState = null;
       showScreen('lobby');
     });
@@ -2146,7 +2535,6 @@
     ============================================================ */
     renderLocalPlayersSetup();
 
-    // Auto-fill room code if opened with ?room=XXXX
     const params = new URLSearchParams(window.location.search);
     const urlRoom = params.get('room');
     if (urlRoom) {
