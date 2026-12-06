@@ -28,6 +28,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: radial-gradient(circle at top, #1d2630 0%, #0d1217 75%);
@@ -1649,12 +1653,60 @@
       lastNetShakeAt: 0
     };
 
+    const SESSION_KEY = 'rw_session_v1';
+    const CLIENT_ID_KEY = 'rw_client_id_v1';
+
+    function getPersistentClientId() {
+      let id = localStorage.getItem(CLIENT_ID_KEY);
+      if (!id) {
+        id = 'u-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(CLIENT_ID_KEY, id);
+      }
+      return id;
+    }
+
+    const myClientId = getPersistentClientId();
+    const peerToClient = new Map(); // host-side: peerId -> clientId
+
+    function saveSession() {
+      try {
+        if (!gameState && !net.active) {
+          localStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        const payload = {
+          savedAt: Date.now(),
+          gameState,
+          net: net.active
+            ? {
+                roomCode: net.roomCode,
+                isHost: net.isHost,
+                myName: net.myName,
+                lobbyPlayers: net.lobbyPlayers
+              }
+            : null
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function clearSavedSession() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (gameState && gameState.status === 'playing') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     const net = {
       active: false,
       isHost: false,
       roomCode: '',
       room: null,
-      selfId: '',
+      selfId: myClientId,
       myName: '',
       hostId: '',
       lobbyPlayers: [],
@@ -1688,15 +1740,15 @@
       }
     }
 
-    async function connectOnlineRoom(code, name, asHost) {
+    async function connectOnlineRoom(code, name, asHost, restoredLobby = null, restoredGame = null) {
       const statusEl = document.getElementById('onlineStatus');
       statusEl.textContent = 'Connecting to P2P room…';
       document.getElementById('createRoomBtn').disabled = true;
       document.getElementById('joinRoomBtn').disabled = true;
 
       try {
-        const { joinRoom, selfId } = await loadTrystero();
-        leaveOnlineRoom(false);
+        const { joinRoom } = await loadTrystero();
+        leaveOnlineRoom(false, false);
 
         const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
         const room = joinRoom({ appId: 'regenwormen-pickomino-p2p-v1' }, `rw-${cleanCode}`);
@@ -1711,15 +1763,21 @@
         net.isHost = asHost;
         net.roomCode = cleanCode;
         net.room = room;
-        net.selfId = selfId;
+        net.selfId = myClientId;
         net.myName = name;
-        net.hostId = asHost ? selfId : '';
+        net.hostId = asHost ? myClientId : '';
         net.sendState = sendState;
         net.sendLobby = sendLobby;
         net.sendAct = sendAct;
         net.sendHello = sendHello;
         net.sendShake = sendShake;
-        net.lobbyPlayers = asHost ? [{ id: selfId, name, isBot: false }] : [];
+        net.lobbyPlayers = restoredLobby && restoredLobby.length
+          ? restoredLobby
+          : (asHost ? [{ id: myClientId, name, isBot: false }] : []);
+
+        if (restoredGame) {
+          gameState = restoredGame;
+        }
 
         const url = new URL(window.location.href);
         url.searchParams.set('room', cleanCode);
@@ -1727,39 +1785,43 @@
 
         room.onPeerJoin((peerId) => {
           if (net.isHost) {
-            sendLobby({ hostId: selfId, players: net.lobbyPlayers }, peerId);
+            sendLobby({ hostId: myClientId, players: net.lobbyPlayers }, peerId);
             if (gameState) sendState(gameState, peerId);
           } else {
-            sendHello({ name: net.myName }, peerId);
+            sendHello({ name: net.myName, clientId: myClientId }, peerId);
           }
         });
 
         room.onPeerLeave((peerId) => {
+          const leftClientId = peerToClient.get(peerId) || peerId;
+          peerToClient.delete(peerId);
           if (net.isHost) {
-            const idx = net.lobbyPlayers.findIndex((p) => p.id === peerId);
+            const idx = net.lobbyPlayers.findIndex((p) => p.id === leftClientId);
             if (idx !== -1 && !gameState) {
               net.lobbyPlayers.splice(idx, 1);
               broadcastLobby();
               renderOnlineLobby();
             } else if (gameState) {
-              const p = gameState.players.find((pl) => pl.id === peerId);
-              if (p) showToast(`${p.name} disconnected`);
+              const p = gameState.players.find((pl) => pl.id === leftClientId);
+              if (p) showToast(`${p.name} disconnected (can rejoin)`);
             }
-          } else if (peerId === net.hostId) {
-            showToast('Host disconnected from room');
+          } else if (leftClientId === net.hostId) {
+            showToast('Host reconnecting…');
           }
         });
 
         onHello((data, peerId) => {
           if (!net.isHost) return;
+          const cid = data?.clientId || peerId;
+          peerToClient.set(peerId, cid);
           if (gameState) {
             sendState(gameState, peerId);
             return;
           }
           if (net.lobbyPlayers.length >= 7) return;
-          const existing = net.lobbyPlayers.find((p) => p.id === peerId);
+          const existing = net.lobbyPlayers.find((p) => p.id === cid);
           if (!existing) {
-            net.lobbyPlayers.push({ id: peerId, name: (data.name || 'Guest').slice(0, 16), isBot: false });
+            net.lobbyPlayers.push({ id: cid, name: (data.name || 'Guest').slice(0, 16), isBot: false });
           } else {
             existing.name = (data.name || existing.name).slice(0, 16);
           }
@@ -1771,6 +1833,7 @@
           if (net.isHost) return;
           net.hostId = data.hostId;
           net.lobbyPlayers = data.players || [];
+          saveSession();
           renderOnlineLobby();
         });
 
@@ -1778,14 +1841,16 @@
           if (net.isHost) return;
           const prevSeq = gameState ? gameState.rollSeq : -1;
           gameState = state;
+          saveSession();
           showScreen('game');
           renderGame(state.rollSeq !== prevSeq);
         });
 
         onAct((action, peerId) => {
           if (!net.isHost || !gameState) return;
+          const cid = peerToClient.get(peerId) || peerId;
           const activePlayer = gameState.players[gameState.currentPlayerIdx];
-          if (!activePlayer || activePlayer.id !== peerId) return;
+          if (!activePlayer || activePlayer.id !== cid) return;
           executeAuthoritativeAction(action);
         });
 
@@ -1797,7 +1862,6 @@
             hideCupOverlay();
             return;
           }
-          // Mirror opponent's cup vertically since they sit across the table
           const bottomIdx = getBottomSeatIndex();
           const fromBottom = gameState.currentPlayerIdx === bottomIdx;
           const x = data.x || 0;
@@ -1810,15 +1874,23 @@
         document.getElementById('onlineWaitingView').classList.remove('hidden');
         document.getElementById('displayRoomCode').textContent = cleanCode;
         updateRoomPill();
-        renderOnlineLobby();
+        saveSession();
+
+        if (gameState) {
+          showScreen('game');
+          renderGame(false);
+          scheduleBotIfNeeded();
+        } else {
+          renderOnlineLobby();
+        }
 
         if (!asHost) {
           const helloLoop = setInterval(() => {
-            if (!net.active || net.hostId || gameState) {
+            if (!net.active || (net.hostId && gameState)) {
               clearInterval(helloLoop);
               return;
             }
-            sendHello({ name: net.myName });
+            sendHello({ name: net.myName, clientId: myClientId });
           }, 1200);
         }
       } catch (err) {
@@ -1831,21 +1903,24 @@
     }
 
     function broadcastLobby() {
+      saveSession();
       if (net.active && net.isHost && net.sendLobby) {
-        net.sendLobby({ hostId: net.selfId, players: net.lobbyPlayers });
+        net.sendLobby({ hostId: myClientId, players: net.lobbyPlayers });
       }
     }
 
     function broadcastState() {
+      saveSession();
       if (net.active && net.isHost && net.sendState && gameState) {
         net.sendState(gameState);
       }
     }
 
-    function leaveOnlineRoom(resetUrl = true) {
+    function leaveOnlineRoom(resetUrl = true, clearStore = true) {
       if (net.room) {
         try { net.room.leave(); } catch (_) {}
       }
+      peerToClient.clear();
       net.active = false;
       net.isHost = false;
       net.room = null;
@@ -1857,6 +1932,7 @@
         url.searchParams.delete('room');
         window.history.replaceState({}, '', url);
       }
+      if (clearStore) clearSavedSession();
       document.getElementById('onlineJoinView').classList.remove('hidden');
       document.getElementById('onlineWaitingView').classList.add('hidden');
       updateRoomPill();
@@ -2563,6 +2639,7 @@
         players.push({ id: `bot-${i}`, name: BOT_NAMES[i % BOT_NAMES.length], isBot: true });
       }
       gameState = createInitialState(players, 'solo');
+      saveSession();
       showScreen('game');
       renderGame(false);
       scheduleBotIfNeeded();
@@ -2583,6 +2660,7 @@
         isBot: false
       }));
       gameState = createInitialState(players, 'local');
+      saveSession();
       showScreen('game');
       renderGame(false);
     });
@@ -2765,6 +2843,8 @@
       clearDiceCycleTimers();
       hideCupOverlay();
       gameState = null;
+      if (!net.active) clearSavedSession();
+      else saveSession();
       showScreen('lobby');
     });
 
@@ -2781,18 +2861,55 @@
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
       clearDiceCycleTimers();
+      hideCupOverlay();
       gameState = null;
+      if (!net.active) clearSavedSession();
+      else saveSession();
       showScreen('lobby');
     });
 
     /* ============================================================
-       INIT
+       INIT & AUTO-RESTORE AFTER ACCIDENTAL REFRESH
     ============================================================ */
     renderLocalPlayersSetup();
 
     const params = new URLSearchParams(window.location.search);
     const urlRoom = params.get('room');
-    if (urlRoom) {
+
+    function tryRestoreSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        // Ignore stale sessions older than 6 hours
+        if (!saved || (Date.now() - (saved.savedAt || 0) > 6 * 3600 * 1000)) {
+          clearSavedSession();
+          return false;
+        }
+        // If user opened a different ?room= invite link, don't override it with an old room
+        if (urlRoom && saved.net && saved.net.roomCode && urlRoom.toUpperCase() !== saved.net.roomCode) {
+          return false;
+        }
+        if (saved.net && saved.net.roomCode) {
+          document.getElementById('onlineName').value = saved.net.myName || '';
+          document.getElementById('roomCodeInput').value = saved.net.roomCode;
+          connectOnlineRoom(saved.net.roomCode, saved.net.myName || 'Player', !!saved.net.isHost, saved.net.lobbyPlayers, saved.gameState || null);
+          showToast(`Reconnected to Room ${saved.net.roomCode}!`);
+          return true;
+        }
+        if (saved.gameState && saved.gameState.status === 'playing') {
+          gameState = saved.gameState;
+          showScreen('game');
+          renderGame(false);
+          scheduleBotIfNeeded();
+          showToast('Game restored!');
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    if (!tryRestoreSession() && urlRoom) {
       document.getElementById('roomCodeInput').value = urlRoom.toUpperCase();
       document.getElementById('onlineStatus').textContent = `Invited to room ${urlRoom.toUpperCase()} — enter your name and click Join Room!`;
     }
