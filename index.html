@@ -1112,6 +1112,14 @@
       color: #dbeafe;
     }
 
+    /* Bottom Utility Row (Emotes + Log side-by-side on desktop) */
+    .bottom-utility-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     /* Compact Activity Log below table */
     .log-bar {
       background: rgba(15, 20, 26, 0.72);
@@ -1125,6 +1133,166 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+    }
+
+    /* Desktop / Laptop: Fit entire game inside 100dvh with no vertical scroll */
+    @media (min-width: 741px) {
+      body.in-game {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      body.in-game header {
+        padding: 6px 16px;
+        flex-shrink: 0;
+      }
+      body.in-game .brand { font-size: 1rem; }
+      body.in-game .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
+      body.in-game main {
+        flex: 1;
+        min-height: 0;
+        max-width: 1280px;
+        padding: 8px 14px 10px;
+        overflow: hidden;
+      }
+      body.in-game .table-scene {
+        flex: 1;
+        min-height: 0;
+        gap: 8px;
+      }
+      body.in-game .table-frame {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        border-radius: 26px;
+      }
+      body.in-game .table-felt {
+        flex: 1;
+        min-height: 0;
+        padding: 10px 14px;
+        gap: 8px;
+        border-radius: 20px;
+        justify-content: space-between;
+      }
+      body.in-game .opponents-rail {
+        flex-shrink: 0;
+        gap: 8px;
+      }
+      body.in-game .seat-card {
+        padding: 6px 9px;
+        min-width: 144px;
+      }
+      body.in-game .table-center {
+        flex: 1;
+        min-height: 0;
+        gap: 8px;
+        justify-content: center;
+      }
+      body.in-game .grill-center-wrap {
+        max-width: 960px;
+        padding: 8px 10px 9px;
+        flex-shrink: 0;
+      }
+      body.in-game .grill-header {
+        margin-bottom: 5px;
+      }
+      body.in-game .grill-grid {
+        gap: 6px;
+      }
+      body.in-game .tile {
+        min-height: clamp(54px, 9.2dvh, 88px);
+        padding: 4px 4px 5px;
+        border-radius: 10px;
+      }
+      body.in-game .tile-num {
+        font-size: clamp(1.05rem, 2.2dvh, 1.45rem);
+      }
+      body.in-game .tile-divider {
+        margin: 2px 0;
+      }
+      body.in-game .tile-worms {
+        min-height: clamp(18px, 2.8dvh, 28px);
+      }
+      body.in-game .tile-worms svg {
+        width: clamp(14px, 2.3dvh, 24px);
+        height: clamp(14px, 2.3dvh, 24px);
+      }
+      body.in-game .tile-worms.worms-4 svg {
+        width: clamp(12px, 1.85dvh, 18px);
+        height: clamp(12px, 1.85dvh, 18px);
+      }
+      body.in-game .dice-table-zone {
+        flex: 1;
+        min-height: 92px;
+        max-height: 185px;
+        padding: 8px 14px;
+        gap: 6px;
+        max-width: 860px;
+      }
+      body.in-game .rolled-dice-stage {
+        min-height: 58px;
+        gap: 10px 12px;
+      }
+      body.in-game .bottom-seat-dock {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        gap: 10px;
+        border-radius: 15px;
+      }
+      body.in-game .kept-dice-row {
+        min-height: 42px;
+      }
+      body.in-game .bottom-utility-row {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: stretch;
+      }
+      body.in-game .emote-bar {
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      body.in-game .emote-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1.08rem;
+      }
+      body.in-game .log-bar {
+        max-height: 46px;
+        padding: 5px 11px;
+        font-size: 0.76rem;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (min-width: 741px) and (max-height: 820px) {
+      body.in-game .mini-tile {
+        width: 46px;
+        min-height: 56px;
+        padding: 3px 2px 4px;
+      }
+      body.in-game .mini-tile .tile-num { font-size: 1rem; }
+      body.in-game .mini-tile .tile-worms { min-height: 16px; }
+      body.in-game .empty-stack { width: 46px; height: 56px; font-size: 0.62rem; }
+      body.in-game .die { width: 54px; height: 54px; border-radius: 12px; }
+      body.in-game .die .pips { padding: 8px; }
+      body.in-game .die .pip { width: 8px; height: 8px; }
+      body.in-game .die.locked-die { width: 40px; height: 40px; border-radius: 9px; }
+      body.in-game .die.locked-die .pips { padding: 5px; }
+      body.in-game .die.locked-die .pip { width: 6px; height: 6px; }
+      body.in-game .cup-grab-mini { width: 62px; height: 62px; border-width: 5px; }
+      body.in-game .dock-actions .btn { padding: 9px 14px; font-size: 0.88rem; }
+    }
+
+    @media (min-width: 741px) and (max-height: 680px) {
+      body.in-game .table-felt { padding: 7px 11px; gap: 6px; }
+      body.in-game .grill-center-wrap { padding: 6px 8px; }
+      body.in-game .tile { min-height: 48px; }
+      body.in-game .dice-table-zone { min-height: 76px; padding: 6px 10px; }
+      body.in-game .die { width: 46px; height: 46px; }
+      body.in-game .die svg { max-width: 72%; max-height: 72%; }
+      body.in-game .die.locked-die { width: 34px; height: 34px; }
     }
 
     /* Modal */
@@ -1200,6 +1368,7 @@
     </div>
     <div class="header-actions">
       <button id="roomPill" class="pill-badge hidden" title="Copy invite link"></button>
+      <button id="fullscreenBtn" class="icon-btn" title="Toggle fullscreen">⛶</button>
       <button id="soundBtn" class="icon-btn" title="Toggle sound">🔊</button>
       <button id="rulesBtn" class="icon-btn">? Rules</button>
       <button id="menuBtn" class="icon-btn hidden">Menu</button>
@@ -1351,14 +1520,14 @@
         </div>
       </div>
 
-      <!-- Emoji Reaction & Throw Bar -->
-      <div id="emoteBar" class="emote-bar">
-        <div id="emoteButtons" class="emote-buttons"></div>
-        <div id="emoteTargets" class="emote-targets"></div>
+      <!-- Emoji Reaction Bar + Compact Activity Log -->
+      <div class="bottom-utility-row">
+        <div id="emoteBar" class="emote-bar">
+          <div id="emoteButtons" class="emote-buttons"></div>
+          <div id="emoteTargets" class="emote-targets"></div>
+        </div>
+        <div id="logBar" class="log-bar"></div>
       </div>
-
-      <!-- Compact Activity Log -->
-      <div id="logBar" class="log-bar"></div>
     </section>
   </main>
 
@@ -2531,6 +2700,7 @@
        RENDERING
     ============================================================ */
     function showScreen(which) {
+      document.body.classList.toggle('in-game', which === 'game');
       document.getElementById('lobbyScreen').classList.toggle('hidden', which !== 'lobby');
       document.getElementById('gameScreen').classList.toggle('hidden', which !== 'game');
       document.getElementById('menuBtn').classList.toggle('hidden', which !== 'game');
@@ -3441,6 +3611,14 @@
 
     diceTableZoneEl.addEventListener('pointerup', finishShake);
     diceTableZoneEl.addEventListener('pointercancel', finishShake);
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
 
     document.getElementById('soundBtn').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
