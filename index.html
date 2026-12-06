@@ -1135,10 +1135,11 @@
       gap: 3px;
     }
 
-    /* Desktop / Laptop: Fit entire game inside 100dvh with no vertical scroll */
+    /* Desktop / Laptop: Fill 100% of viewport (width & height) and auto-scale */
     @media (min-width: 741px) {
       body.in-game {
         height: 100dvh;
+        width: 100vw;
         overflow: hidden;
       }
       body.in-game header {
@@ -1150,95 +1151,106 @@
       body.in-game main {
         flex: 1;
         min-height: 0;
-        max-width: 1280px;
-        padding: 8px 14px 10px;
+        width: 100%;
+        max-width: none;
+        padding: 6px 10px 8px;
         overflow: hidden;
       }
       body.in-game .table-scene {
         flex: 1;
         min-height: 0;
-        gap: 8px;
+        width: 100%;
+        gap: 6px;
       }
       body.in-game .table-frame {
         flex: 1;
         min-height: 0;
+        width: 100%;
         display: flex;
         flex-direction: column;
-        padding: 8px;
-        border-radius: 26px;
+        padding: 7px;
+        border-radius: 20px;
       }
       body.in-game .table-felt {
         flex: 1;
         min-height: 0;
-        padding: 10px 14px;
-        gap: 8px;
-        border-radius: 20px;
+        width: 100%;
+        padding: clamp(8px, 1.3dvh, 16px) clamp(12px, 1.6vw, 24px);
+        gap: clamp(6px, 1.1dvh, 14px);
+        border-radius: 14px;
         justify-content: space-between;
       }
       body.in-game .opponents-rail {
         flex-shrink: 0;
+        width: 100%;
         gap: 8px;
       }
       body.in-game .seat-card {
-        padding: 6px 9px;
-        min-width: 144px;
+        padding: 6px 10px;
+        flex: 1 1 150px;
+        min-width: 140px;
+        max-width: 260px;
       }
       body.in-game .table-center {
         flex: 1;
         min-height: 0;
-        gap: 8px;
+        width: 100%;
+        gap: clamp(6px, 1.1dvh, 14px);
         justify-content: center;
       }
       body.in-game .grill-center-wrap {
-        max-width: 960px;
-        padding: 8px 10px 9px;
+        width: 100%;
+        max-width: min(100%, 1360px);
+        padding: clamp(6px, 1dvh, 12px) clamp(8px, 1.1vw, 14px);
         flex-shrink: 0;
       }
       body.in-game .grill-header {
         margin-bottom: 5px;
       }
       body.in-game .grill-grid {
-        gap: 6px;
+        gap: clamp(5px, 0.7vw, 10px);
       }
       body.in-game .tile {
-        min-height: clamp(54px, 9.2dvh, 88px);
+        min-height: clamp(52px, 10.2dvh, 112px);
         padding: 4px 4px 5px;
         border-radius: 10px;
       }
       body.in-game .tile-num {
-        font-size: clamp(1.05rem, 2.2dvh, 1.45rem);
+        font-size: clamp(1.05rem, 2.4dvh, 1.65rem);
       }
       body.in-game .tile-divider {
         margin: 2px 0;
       }
       body.in-game .tile-worms {
-        min-height: clamp(18px, 2.8dvh, 28px);
+        min-height: clamp(18px, 3dvh, 32px);
       }
       body.in-game .tile-worms svg {
-        width: clamp(14px, 2.3dvh, 24px);
-        height: clamp(14px, 2.3dvh, 24px);
+        width: clamp(14px, 2.5dvh, 28px);
+        height: clamp(14px, 2.5dvh, 28px);
       }
       body.in-game .tile-worms.worms-4 svg {
-        width: clamp(12px, 1.85dvh, 18px);
-        height: clamp(12px, 1.85dvh, 18px);
+        width: clamp(12px, 2dvh, 21px);
+        height: clamp(12px, 2dvh, 21px);
       }
       body.in-game .dice-table-zone {
         flex: 1;
-        min-height: 92px;
-        max-height: 185px;
+        min-height: 84px;
+        max-height: none;
+        width: 100%;
+        max-width: min(100%, 1360px);
         padding: 8px 14px;
         gap: 6px;
-        max-width: 860px;
       }
       body.in-game .rolled-dice-stage {
         min-height: 58px;
-        gap: 10px 12px;
+        gap: 10px 14px;
       }
       body.in-game .bottom-seat-dock {
         flex-shrink: 0;
+        width: 100%;
         padding: 8px 12px;
         gap: 10px;
-        border-radius: 15px;
+        border-radius: 14px;
       }
       body.in-game .kept-dice-row {
         min-height: 42px;
