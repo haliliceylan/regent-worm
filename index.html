@@ -595,14 +595,39 @@
       box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.18);
     }
 
+    .cup-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 12;
+    }
     .shake-cup-wrap {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       pointer-events: none;
-      will-change: transform;
+      will-change: transform, opacity;
       transition: transform 0.05s linear;
+    }
+    .shake-cup-wrap.pouring {
+      animation: cupPourOut 0.52s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+    @keyframes cupPourOut {
+      0% {
+        opacity: 1;
+        transform: translate(var(--cup-x, 0px), var(--cup-y, 0px)) rotate(var(--cup-rot, 0deg)) scale(1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(calc(var(--cup-x, 0px) + var(--pour-dx, 0px)), calc(var(--cup-y, 0px) + var(--pour-dy, -26px))) rotate(calc(var(--cup-rot, 0deg) + var(--pour-tilt, -36deg))) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--cup-x, 0px) - var(--pour-dx, 0px) * 0.6), calc(var(--cup-y, 0px) - var(--pour-dy, -26px) * 1.4)) rotate(calc(var(--cup-rot, 0deg) + var(--pour-tilt, -36deg))) scale(0.72);
+      }
     }
     .leather-cup {
       position: relative;
@@ -730,25 +755,29 @@
       box-shadow: 0 3px 0 #b3a487, 0 5px 10px rgba(0, 0, 0, 0.32);
     }
 
-    /* Directional Throw & Tumble Animation from Roller Side onto Table Center */
+    /* Directional Throw & Tumble Animation pouring right out of the Leather Cup */
     .die.throwing {
-      animation: throwOntoTable 0.62s cubic-bezier(0.22, 0.9, 0.32, 1.05) var(--delay, 0ms) both;
+      animation: throwFromCup 0.68s cubic-bezier(0.2, 0.88, 0.3, 1.04) var(--delay, 0ms) both;
     }
 
-    @keyframes throwOntoTable {
+    @keyframes throwFromCup {
       0% {
         opacity: 0;
-        transform: translate(var(--from-x, 0px), var(--from-y, 180px)) scale(0.55) rotate(var(--spin-start, -260deg));
+        transform: translate(var(--from-x, 0px), var(--from-y, 40px)) scale(0.32) rotate(var(--spin-start, -260deg));
       }
-      35% {
+      16% {
         opacity: 1;
-        transform: translate(calc(var(--from-x, 0px) * 0.35), calc(var(--from-y, 180px) * 0.25 - 26px)) scale(1.14) rotate(calc(var(--spin-start, -260deg) * 0.45));
+        transform: translate(calc(var(--from-x, 0px) * 0.82), calc(var(--from-y, 40px) * 0.82 - 14px)) scale(0.85) rotate(calc(var(--spin-start, -260deg) * 0.72));
       }
-      62% {
-        transform: translate(calc(var(--land-x, 0px) * 1.1), calc(var(--land-y, 0px) + 7px)) scale(0.95) rotate(calc(var(--land-rot, 0deg) + 28deg));
+      44% {
+        opacity: 1;
+        transform: translate(calc(var(--from-x, 0px) * 0.25 + var(--land-x, 0px)), calc(var(--from-y, 40px) * 0.22 - 26px)) scale(1.14) rotate(calc(var(--spin-start, -260deg) * 0.32));
       }
-      80% {
-        transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 7px)) scale(1.03) rotate(calc(var(--land-rot, 0deg) - 9deg));
+      68% {
+        transform: translate(calc(var(--land-x, 0px) * 1.08), calc(var(--land-y, 0px) + 7px)) scale(0.95) rotate(calc(var(--land-rot, 0deg) + 22deg));
+      }
+      84% {
+        transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 6px)) scale(1.03) rotate(calc(var(--land-rot, 0deg) - 7deg));
       }
       100% {
         opacity: 1;
@@ -1099,6 +1128,7 @@
             </div>
 
             <div id="diceTableZone" class="dice-table-zone">
+              <div id="cupOverlay" class="cup-overlay hidden"></div>
               <div id="statusMsg" class="dice-zone-status">Roll the 8 dice onto the table!</div>
               <div id="rolledDiceRow" class="rolled-dice-stage"></div>
             </div>
@@ -1401,7 +1431,14 @@
       turn.currentRoll = rolled;
       state.rollSeq += 1;
       state.lastThrow = throwData && throwData.hand
-        ? { vx: throwData.vx || 0, vy: throwData.vy || 0, hand: true }
+        ? {
+            vx: throwData.vx || 0,
+            vy: throwData.vy || 0,
+            cupX: throwData.cupX || 0,
+            cupY: throwData.cupY || 0,
+            cupRot: throwData.cupRot || 0,
+            hand: true
+          }
         : null;
 
       const hasSelectable = rolled.some((f) => !turn.lockedFaces.includes(f));
@@ -1555,6 +1592,7 @@
     let gameState = null;
     let botTimer = null;
     let bustPauseTimer = null;
+    let cupPourTimer = null;
     let diceCycleTimers = [];
     let handRollEnabled = true;
 
@@ -1566,11 +1604,14 @@
       lastTime: 0,
       vx: 0,
       vy: 0,
+      cupX: 0,
+      cupY: 0,
+      cupRot: 0,
       prevDx: 0,
       prevDy: 0,
-      energy: 0,
       hash: 2166136261,
-      lastRattleAt: 0
+      lastRattleAt: 0,
+      lastNetShakeAt: 0
     };
 
     const net = {
@@ -1585,7 +1626,8 @@
       sendState: null,
       sendLobby: null,
       sendAct: null,
-      sendHello: null
+      sendHello: null,
+      sendShake: null
     };
 
     let localSetupPlayers = [
@@ -1628,6 +1670,7 @@
         const [sendLobby, onLobby] = room.makeAction('lobby');
         const [sendAct, onAct] = room.makeAction('act');
         const [sendHello, onHello] = room.makeAction('hello');
+        const [sendShake, onShake] = room.makeAction('shake');
 
         net.active = true;
         net.isHost = asHost;
@@ -1640,6 +1683,7 @@
         net.sendLobby = sendLobby;
         net.sendAct = sendAct;
         net.sendHello = sendHello;
+        net.sendShake = sendShake;
         net.lobbyPlayers = asHost ? [{ id: selfId, name, isBot: false }] : [];
 
         const url = new URL(window.location.href);
@@ -1708,6 +1752,23 @@
           const activePlayer = gameState.players[gameState.currentPlayerIdx];
           if (!activePlayer || activePlayer.id !== peerId) return;
           executeAuthoritativeAction(action);
+        });
+
+        onShake((data) => {
+          if (!gameState || gameState.status !== 'playing') return;
+          const activePlayer = gameState.players[gameState.currentPlayerIdx];
+          if (!activePlayer) return;
+          if (!data.active) {
+            hideCupOverlay();
+            return;
+          }
+          // Mirror opponent's cup vertically since they sit across the table
+          const bottomIdx = getBottomSeatIndex();
+          const fromBottom = gameState.currentPlayerIdx === bottomIdx;
+          const x = data.x || 0;
+          const y = fromBottom ? (data.y || 0) : -(data.y || 0) - 24;
+          const rot = data.rot || 0;
+          renderLiveCup(data.count || gameState.turn.remainingDice, `${activePlayer.name} is shaking…`, x, y, rot, !!data.rattle);
         });
 
         document.getElementById('onlineJoinView').classList.add('hidden');
@@ -1925,6 +1986,73 @@
       diceCycleTimers = [];
     }
 
+    function hideCupOverlay() {
+      clearTimeout(cupPourTimer);
+      const overlay = document.getElementById('cupOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.innerHTML = '';
+      }
+    }
+
+    function renderLiveCup(count, caption, x = 0, y = 0, rot = 0, jostle = false) {
+      clearTimeout(cupPourTimer);
+      const overlay = document.getElementById('cupOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+
+      let cupWrap = document.getElementById('shakeCup');
+      if (!cupWrap || cupWrap.classList.contains('pouring')) {
+        const cupDiceHtml = Array.from({ length: count }, () => {
+          const f = randomFace();
+          return `<div class="cup-die ${f === 'W' ? 'is-worm' : ''}">${f === 'W' ? wormSvg(15, '#dc2626') : f}</div>`;
+        }).join('');
+        overlay.innerHTML = `
+          <div id="shakeCup" class="shake-cup-wrap">
+            <div class="leather-cup">${cupDiceHtml}</div>
+            <div class="shake-cup-caption">${escapeHtml(caption)}</div>
+          </div>`;
+        cupWrap = document.getElementById('shakeCup');
+      }
+
+      cupWrap.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+      if (jostle) {
+        cupWrap.querySelectorAll('.cup-die').forEach((d) => {
+          const jx = (Math.random() - 0.5) * 12;
+          const jy = (Math.random() - 0.5) * 12;
+          const jrot = (Math.random() - 0.5) * 110;
+          d.style.transform = `translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${jrot.toFixed(0)}deg)`;
+          const f = randomFace();
+          d.classList.toggle('is-worm', f === 'W');
+          d.innerHTML = f === 'W' ? wormSvg(15, '#dc2626') : f;
+        });
+      }
+    }
+
+    function playCupPourOut(x, y, rot, fromBottom, count) {
+      clearTimeout(cupPourTimer);
+      const overlay = document.getElementById('cupOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+
+      const pourDy = fromBottom ? -30 : 30;
+      const pourTilt = fromBottom ? -42 : 42;
+      const cupDiceHtml = Array.from({ length: Math.min(count, 4) }, () => {
+        const f = randomFace();
+        return `<div class="cup-die ${f === 'W' ? 'is-worm' : ''}" style="opacity:0.45;">${f === 'W' ? wormSvg(15, '#dc2626') : f}</div>`;
+      }).join('');
+
+      overlay.innerHTML = `
+        <div id="shakeCup" class="shake-cup-wrap pouring"
+             style="--cup-x:${x}px;--cup-y:${y}px;--cup-rot:${rot}deg;--pour-dx:${Math.round(rot * 0.6)}px;--pour-dy:${pourDy}px;--pour-tilt:${pourTilt}deg;">
+          <div class="leather-cup">${cupDiceHtml}</div>
+        </div>`;
+
+      cupPourTimer = setTimeout(() => {
+        hideCupOverlay();
+      }, 540);
+    }
+
     function renderGame(animateRoll = false) {
       if (!gameState) return;
       clearDiceCycleTimers();
@@ -2054,24 +2182,31 @@
           ${shakePrompt}
         </div>`;
       } else {
-        // Determine throw origin direction based on who rolled + hand throw velocity
+        // Determine cup pour origin (exact hand-release position or roller's side)
         const fromBottom = currentPlayerIdx === bottomIdx;
         let oppHorizontalBias = 0;
         if (!fromBottom && opponentIndices.length > 1) {
           const oppPos = opponentIndices.indexOf(currentPlayerIdx);
           const ratio = opponentIndices.length === 1 ? 0 : (oppPos / (opponentIndices.length - 1)) * 2 - 1;
-          oppHorizontalBias = Math.round(ratio * 140);
+          oppHorizontalBias = Math.round(ratio * 120);
         }
         const handThrow = gameState.lastThrow && gameState.lastThrow.hand ? gameState.lastThrow : null;
-        const handVx = handThrow ? Math.max(-180, Math.min(180, handThrow.vx * 110)) : 0;
-        const handVy = handThrow ? Math.max(-120, Math.min(120, handThrow.vy * 80)) : 0;
+        const cupOriginX = handThrow
+          ? (fromBottom ? handThrow.cupX : handThrow.cupX + oppHorizontalBias * 0.4)
+          : (fromBottom ? 0 : oppHorizontalBias);
+        const cupOriginY = handThrow
+          ? (fromBottom ? handThrow.cupY : -handThrow.cupY - 38)
+          : (fromBottom ? 52 : -52);
+        const cupOriginRot = handThrow ? handThrow.cupRot : (fromBottom ? -8 : 8);
+
+        const handVx = handThrow ? Math.max(-160, Math.min(160, handThrow.vx * 90)) : 0;
+        const handVy = handThrow ? Math.max(-100, Math.min(100, handThrow.vy * 65)) : 0;
 
         const sortedRoll = [...turn.currentRoll].sort((a, b) => (a === 'W' ? 6 : a) - (b === 'W' ? 6 : b));
         rolledRow.innerHTML = sortedRoll
           .map((face, i) => {
             const alreadyLocked = turn.lockedFaces.includes(face);
             const cls = [
-              animateRoll ? 'throwing' : '',
               alreadyLocked ? 'disabled-face' : (canAct && turn.phase === 'choose_face' ? 'selectable' : '')
             ].join(' ');
 
@@ -2080,21 +2215,33 @@
             const landRot = ((seed % 25) - 12);
             const landX = (((seed * 7) % 13) - 6) + Math.round(handVx * 0.08);
             const landY = (((seed * 11) % 15) - 7) + Math.round(handVy * 0.06);
-            const spreadX = (i - (sortedRoll.length - 1) / 2) * -18 + (fromBottom ? -Math.round(handVx * 0.85) : oppHorizontalBias);
-            const fromY = (fromBottom ? 190 : -190) - Math.round(handVy * 0.5);
             const spinBoost = handThrow ? Math.round(Math.hypot(handVx, handVy) * 1.1) : 0;
             const spinStart = (i % 2 === 0 ? 1 : -1) * (240 + (seed % 180) + spinBoost);
-            const delay = i * 42;
+            const delay = 55 + i * 38;
 
-            const styleAttr = `--from-x:${spreadX}px;--from-y:${fromY}px;--spin-start:${spinStart}deg;--land-rot:${landRot}deg;--land-x:${landX}px;--land-y:${landY}px;--delay:${delay}ms;`;
+            const styleAttr = `--land-rot:${landRot}deg;--land-x:${landX}px;--land-y:${landY}px;--spin-start:${spinStart}deg;--delay:${delay}ms;`;
             return renderDieHtml(face, cls, styleAttr);
           })
           .join('');
 
-        // Rapid face-cycling while dice tumble onto the table
+        // Pour dice right out of the cup's exact screen position + cycle faces mid-air!
         if (animateRoll) {
+          playCupPourOut(cupOriginX, cupOriginY, cupOriginRot, fromBottom, sortedRoll.length);
+          const zoneRect = diceTableZone.getBoundingClientRect();
+          const cupCenterX = zoneRect.left + zoneRect.width / 2 + cupOriginX;
+          const cupCenterY = zoneRect.top + zoneRect.height / 2 + cupOriginY;
+
           const dieEls = rolledRow.querySelectorAll('.die');
           dieEls.forEach((dieEl, i) => {
+            const dieRect = dieEl.getBoundingClientRect();
+            const dieCenterX = dieRect.left + dieRect.width / 2;
+            const dieCenterY = dieRect.top + dieRect.height / 2;
+            const fromX = Math.round(cupCenterX - dieCenterX);
+            const fromY = Math.round(cupCenterY - dieCenterY);
+            dieEl.style.setProperty('--from-x', `${fromX}px`);
+            dieEl.style.setProperty('--from-y', `${fromY}px`);
+            dieEl.classList.add('throwing');
+
             const finalFace = dieEl.dataset.face === 'W' ? 'W' : Number(dieEl.dataset.face);
             let ticks = 0;
             const maxTicks = 5 + (i % 3);
@@ -2106,7 +2253,7 @@
               } else {
                 dieEl.innerHTML = renderDieInnerHtml(randomFace(), false);
               }
-            }, 65);
+            }, 68);
             diceCycleTimers.push(interval);
           });
         }
@@ -2436,23 +2583,22 @@
       shakeState.lastTime = performance.now();
       shakeState.vx = 0;
       shakeState.vy = 0;
+      shakeState.cupX = 0;
+      shakeState.cupY = 24;
+      shakeState.cupRot = 0;
       shakeState.prevDx = 0;
       shakeState.prevDy = 0;
-      shakeState.energy = 0;
       shakeState.hash = (2166136261 ^ Math.round(e.clientX * 13) ^ Math.round(e.clientY * 29) ^ (Date.now() & 0xffff)) >>> 0;
       shakeState.lastRattleAt = 0;
+      shakeState.lastNetShakeAt = 0;
 
       diceTableZoneEl.classList.add('shaking');
       const count = gameState.turn.remainingDice;
-      const cupDiceHtml = Array.from({ length: count }, () => {
-        const f = randomFace();
-        return `<div class="cup-die ${f === 'W' ? 'is-worm' : ''}">${f === 'W' ? wormSvg(15, '#dc2626') : f}</div>`;
-      }).join('');
-      document.getElementById('rolledDiceRow').innerHTML = `
-        <div id="shakeCup" class="shake-cup-wrap">
-          <div class="leather-cup">${cupDiceHtml}</div>
-          <div class="shake-cup-caption">Shake &amp; release to toss ${count} ${count === 1 ? 'die' : 'dice'}</div>
-        </div>`;
+      renderLiveCup(count, `Shake & release to toss ${count} ${count === 1 ? 'die' : 'dice'}`, shakeState.cupX, shakeState.cupY, 0, false);
+
+      if (net.active && net.sendShake) {
+        net.sendShake({ active: true, x: shakeState.cupX, y: shakeState.cupY, rot: 0, count, rattle: false });
+      }
     });
 
     diceTableZoneEl.addEventListener('pointermove', (e) => {
@@ -2464,7 +2610,6 @@
       const dist = Math.hypot(dx, dy);
 
       if (dist > 1.5) {
-        // Mix real hand movement (dx, dy, speed, timing) into FNV-1a entropy hash
         mixEntropy(Math.round(dx * 10));
         mixEntropy(Math.round(dy * 10));
         mixEntropy(Math.round(now * 3));
@@ -2472,35 +2617,36 @@
         shakeState.vx = dx / dt;
         shakeState.vy = dy / dt;
 
-        // Bonus rattle when reversing direction (left-right or up-down shake)
         const reversed = (dx * shakeState.prevDx < -4) || (dy * shakeState.prevDy < -4);
         shakeState.prevDx = dx;
         shakeState.prevDy = dy;
 
-        const cup = document.getElementById('shakeCup');
-        if (cup) {
-          const offsetX = Math.max(-44, Math.min(44, dx * 1.6));
-          const offsetY = Math.max(-28, Math.min(28, dy * 1.6));
-          const rot = Math.max(-22, Math.min(22, dx * 0.85));
-          cup.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${rot}deg)`;
+        const zoneRect = diceTableZoneEl.getBoundingClientRect();
+        const relX = e.clientX - (zoneRect.left + zoneRect.width / 2);
+        const relY = e.clientY - (zoneRect.top + zoneRect.height / 2);
+        shakeState.cupX = Math.round(Math.max(-130, Math.min(130, relX * 0.55)));
+        shakeState.cupY = Math.round(Math.max(-44, Math.min(54, relY * 0.55)));
+        shakeState.cupRot = Math.round(Math.max(-26, Math.min(26, dx * 0.9)));
 
-          // Jostle & tumble the dice visibly inside the leather cup
-          cup.querySelectorAll('.cup-die').forEach((d) => {
-            const jx = (Math.random() - 0.5) * 10;
-            const jy = (Math.random() - 0.5) * 10;
-            const jrot = (Math.random() - 0.5) * 90;
-            d.style.transform = `translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${jrot.toFixed(0)}deg)`;
-            if (reversed || dist > 14) {
-              const f = randomFace();
-              d.classList.toggle('is-worm', f === 'W');
-              d.innerHTML = f === 'W' ? wormSvg(15, '#dc2626') : f;
-            }
-          });
-        }
+        const shouldJostle = reversed || dist > 10;
+        const count = gameState.turn.remainingDice;
+        renderLiveCup(count, `Shake & release to toss ${count} ${count === 1 ? 'die' : 'dice'}`, shakeState.cupX, shakeState.cupY, shakeState.cupRot, shouldJostle);
 
         if ((reversed || dist > 18) && now - shakeState.lastRattleAt > 70) {
           sfx.rattle();
           shakeState.lastRattleAt = now;
+        }
+
+        if (net.active && net.sendShake && now - shakeState.lastNetShakeAt > 55) {
+          shakeState.lastNetShakeAt = now;
+          net.sendShake({
+            active: true,
+            x: shakeState.cupX,
+            y: shakeState.cupY,
+            rot: shakeState.cupRot,
+            count,
+            rattle: shouldJostle
+          });
         }
       }
 
@@ -2515,7 +2661,10 @@
       diceTableZoneEl.classList.remove('shaking');
       try { diceTableZoneEl.releasePointerCapture(e.pointerId); } catch (_) {}
 
-      // Mix final release position & timestamp
+      if (net.active && net.sendShake) {
+        net.sendShake({ active: false });
+      }
+
       mixEntropy(Math.round(e.clientX * 7));
       mixEntropy(Math.round(e.clientY * 11));
       mixEntropy(Math.round(performance.now() * 5));
@@ -2526,6 +2675,9 @@
           seed: shakeState.hash >>> 0,
           vx: Number(shakeState.vx.toFixed(3)),
           vy: Number(shakeState.vy.toFixed(3)),
+          cupX: shakeState.cupX,
+          cupY: shakeState.cupY,
+          cupRot: shakeState.cupRot,
           hand: true
         }
       });
@@ -2553,6 +2705,7 @@
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
       clearDiceCycleTimers();
+      hideCupOverlay();
       gameState = null;
       showScreen('lobby');
     });
