@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Regenwormen — Pickomino Dice Game</title>
+  <style>
+    :root {
+      --bg-deep: #14191f;
+      --bg-table: #1d2630;
+      --bg-felt: #19362c;
+      --bg-felt-light: #224a3c;
+      --bg-card: #242e3b;
+      --bg-card-hover: #2d3a4b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f5f7;
+      --text-muted: #9aa7b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --worm: #ef4444;
+      --worm-soft: rgba(239, 68, 68, 0.18);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.2);
+      --blue: #3b82f6;
+      --tile-bg: #faf6eb;
+      --tile-border: #d9ccb0;
+      --tile-text: #1f242c;
+      --tile-flipped: #29323d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #1f2d38 0%, var(--bg-deep) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(15, 20, 26, 0.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-hover);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Main Container */
+    main {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, filter 0.15s, opacity 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-card-hover); }
+
+    input[type="text"], select {
+      background: #141a22;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.95rem;
+      outline: none;
+      width: 100%;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Setup / Lobby Screen */
+    .lobby-wrap {
+      max-width: 720px;
+      width: 100%;
+      margin: 12px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, rgba(25, 54, 44, 0.85), rgba(29, 38, 48, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .hero-card h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .hero-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.45;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .field-group {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .player-row .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .player-row .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+    .player-row .tag.host { background: rgba(245, 158, 11, 0.2); color: var(--accent-hover); }
+    .player-row .tag.bot { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+
+    .room-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .room-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: #6ee7b7;
+    }
+
+    /* Game Table Layout */
+    .grill-section {
+      background: linear-gradient(180deg, rgba(25, 54, 44, 0.88), rgba(18, 40, 33, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .grill-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .grill-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+
+    /* Pickomino Tile */
+    .tile {
+      position: relative;
+      background: var(--tile-bg);
+      color: var(--tile-text);
+      border: 2px solid var(--tile-border);
+      border-radius: 11px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      box-shadow: 0 4px 0 #bfb08f, 0 6px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.2s;
+      user-select: none;
+    }
+    .tile-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .tile-divider {
+      width: 74%;
+      height: 2px;
+      background: rgba(31, 36, 44, 0.16);
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    .tile-worms {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 18px;
+      flex-wrap: wrap;
+    }
+    .tile.flipped {
+      background: var(--tile-flipped);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      opacity: 0.65;
+    }
+    .tile.flipped .tile-divider { background: rgba(255, 255, 255, 0.08); }
+    .tile.taken {
+      background: rgba(0, 0, 0, 0.18);
+      border: 2px dashed rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+      opacity: 0.35;
+    }
+    .tile.claimable {
+      cursor: pointer;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 4px 0 #059669, 0 8px 18px rgba(16, 185, 129, 0.4);
+      transform: translateY(-4px);
+      animation: pulseGlow 1.5s infinite;
+    }
+    .tile.claimable:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+    .tile-badge {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .tile-badge.steal {
+      background: #ef4444;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45), 0 4px 0 #059669, 0 8px 16px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.65), 0 4px 0 #059669, 0 10px 24px rgba(16, 185, 129, 0.55); }
+    }
+
+    /* Turn & Dice Arena */
+    .arena {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .turn-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .turn-who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .turn-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .score-hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hud-chip {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-chip.ok { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+    .hud-chip.warn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
+
+    .dice-zone {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .dice-zone { grid-template-columns: 1fr; }
+    }
+
+    .dice-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dice-box-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .dice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      min-height: 62px;
+    }
+
+    /* Tactile Die */
+    .die {
+      width: 58px;
+      height: 58px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #ffffff, #e9e4d8);
+      color: #1c2026;
+      border: 2px solid #d1c7b2;
+      box-shadow: 0 4px 0 #b8ad96, 0 6px 12px rgba(0, 0, 0, 0.35);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.14s, box-shadow 0.14s, opacity 0.15s;
+      user-select: none;
+    }
+    .die.selectable {
+      cursor: pointer;
+    }
+    .die.selectable:hover,
+    .die.highlight-group {
+      transform: translateY(-5px) scale(1.06);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 5px 0 #c27803, 0 10px 18px rgba(0, 0, 0, 0.4);
+    }
+    .die.disabled-face {
+      opacity: 0.35;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+    .die.locked-die {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #b8ad96, 0 4px 8px rgba(0, 0, 0, 0.25);
+    }
+    .die.rolling {
+      animation: diceTumble 0.32s ease-out;
+    }
+    @keyframes diceTumble {
+      0% { transform: translateY(-10px) rotate(-18deg) scale(0.9); }
+      50% { transform: translateY(3px) rotate(12deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .pips {
+      width: 100%;
+      height: 100%;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+    .die.locked-die .pips { padding: 7px; }
+    .pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #1f242c;
+    }
+    .die.locked-die .pip { width: 7px; height: 7px; }
+    .die-worm-val {
+      position: absolute;
+      bottom: 2px;
+      right: 5px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: var(--worm);
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-msg {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .status-msg strong { color: var(--text); }
+    .status-msg.bust { color: #fca5a5; }
+    .status-msg.good { color: #6ee7b7; }
+
+    /* Players Grid */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .player-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .player-card.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .player-card.stealable {
+      border-color: var(--worm);
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+      animation: stealPulse 1.3s infinite;
+    }
+    .player-card.stealable:hover {
+      transform: translateY(-3px);
+    }
+    @keyframes stealPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.6); }
+    }
+
+    .p-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .p-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .p-stats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .p-stack-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .mini-tile {
+      width: 52px;
+      min-height: 64px;
+      padding: 4px 3px;
+    }
+    .mini-tile .tile-num { font-size: 1.12rem; }
+    .stack-count {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .empty-stack {
+      width: 52px;
+      height: 64px;
+      border-radius: 11px;
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Activity Log */
+    .log-bar {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-height: 82px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-entry strong { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 14, 0.76);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.35rem; font-weight: 900; }
+    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: var(--text-muted); font-size: 0.92rem; line-height: 1.45; }
+    .modal li strong { color: var(--text); }
+
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+    }
+    .podium-row.winner {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon" id="brandIcon"></div>
+      <span>Regenwormen</span>
+    </div>
+    <div class="header-actions">
+      <button id="roomPill" class="pill-badge hidden" title="Copy invite link"></button>
+      <button id="soundBtn" class="icon-btn" title="Toggle sound">🔊</button>
+      <button id="rulesBtn" class="icon-btn">? Rules</button>
+      <button id="menuBtn" class="icon-btn hidden">Menu</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOBBY / SETUP -->
+    <section id="lobbyScreen" class="lobby-wrap">
+      <div class="hero-card">
+        <h1>Regenwormen</h1>
+        <p>Roll 8 dice, lock in your worms, grab tiles 21–36 from the grill, and steal from your friends. Push your luck — or go bust!</p>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="online">🌐 Online Room</button>
+        <button class="mode-tab" data-mode="solo">🤖 Solo vs Bots</button>
+        <button class="mode-tab" data-mode="local">👥 Pass &amp; Play</button>
+      </div>
+
+      <!-- Online Mode Panel -->
+      <div id="panelOnline" class="panel">
+        <div id="onlineJoinView">
+          <div class="field-row" style="margin-bottom: 12px;">
+            <div class="field-group">
+              <label for="onlineName">Your Name</label>
+              <input id="onlineName" type="text" maxlength="16" placeholder="e.g. Halil" />
+            </div>
+            <div class="field-group">
+              <label for="roomCodeInput">Room Code (to join)</label>
+              <input id="roomCodeInput" type="text" maxlength="8" placeholder="e.g. WORM" style="text-transform: uppercase;" />
+            </div>
+          </div>
+          <div class="field-row">
+            <button id="createRoomBtn" class="btn btn-primary" style="flex:1;">Create New Room</button>
+            <button id="joinRoomBtn" class="btn btn-success" style="flex:1;">Join Room</button>
+          </div>
+          <p id="onlineStatus" style="font-size:0.84rem; color:var(--text-muted); margin-top:10px;">
+            Serverless P2P multiplayer via WebRTC — share the room link with 2–7 players.
+          </p>
+        </div>
+
+        <div id="onlineWaitingView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="room-banner">
+            <div>
+              <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Room Code</div>
+              <div class="room-code-big" id="displayRoomCode">----</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="copyLinkBtn" class="btn btn-success" style="padding:9px 14px; font-size:0.86rem;">Copy Invite Link</button>
+              <button id="leaveRoomBtn" class="btn btn-secondary" style="padding:9px 14px; font-size:0.86rem;">Leave</button>
+            </div>
+          </div>
+
+          <div class="section-header" style="margin-bottom:0;">
+            <span class="section-title">Players in Room (<span id="onlinePlayerCount">1</span>/7)</span>
+            <button id="addOnlineBotBtn" class="icon-btn hidden">+ Add Bot</button>
+          </div>
+          <div id="onlinePlayerList" class="player-list"></div>
+
+          <button id="startOnlineBtn" class="btn btn-primary hidden">Start Online Game</button>
+          <p id="waitingForHostMsg" class="hidden" style="font-size:0.88rem; color:var(--text-muted); text-align:center;">
+            Waiting for the host to start the game…
+          </p>
+        </div>
+      </div>
+
+      <!-- Solo vs Bots Panel -->
+      <div id="panelSolo" class="panel hidden">
+        <div class="field-row">
+          <div class="field-group">
+            <label for="soloName">Your Name</label>
+            <input id="soloName" type="text" maxlength="16" value="You" />
+          </div>
+          <div class="field-group">
+            <label for="botCountSelect">AI Opponents</label>
+            <select id="botCountSelect">
+              <option value="1">1 Bot (2 players)</option>
+              <option value="2" selected>2 Bots (3 players)</option>
+              <option value="3">3 Bots (4 players)</option>
+              <option value="4">4 Bots (5 players)</option>
+              <option value="5">5 Bots (6 players)</option>
+            </select>
+          </div>
+        </div>
+        <button id="startSoloBtn" class="btn btn-primary">Play Solo vs Bots</button>
+      </div>
+
+      <!-- Local Pass & Play Panel -->
+      <div id="panelLocal" class="panel hidden">
+        <div class="section-header" style="margin-bottom:0;">
+          <span class="section-title">Local Players (2–7)</span>
+          <button id="addLocalPlayerBtn" class="icon-btn">+ Add Player</button>
+        </div>
+        <div id="localPlayersList" class="player-list"></div>
+        <button id="startLocalBtn" class="btn btn-primary">Start Pass &amp; Play</button>
+      </div>
+    </section>
+
+    <!-- GAME TABLE -->
+    <section id="gameScreen" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <!-- Grill Tiles 21-36 -->
+      <div class="grill-section">
+        <div class="section-header">
+          <span class="section-title">Barbecue Grill — Tiles 21 to 36</span>
+          <span class="section-title" id="grillRemainingLabel">16 left</span>
+        </div>
+        <div id="grillGrid" class="grill-grid"></div>
+      </div>
+
+      <!-- Active Turn & Dice -->
+      <div class="arena">
+        <div class="turn-banner">
+          <div class="turn-who">
+            <span class="turn-dot" id="turnDot"></span>
+            <span id="turnPlayerLabel">Player's Turn</span>
+          </div>
+          <div class="score-hud">
+            <div class="hud-chip">Score: <strong id="turnScoreVal">0</strong></div>
+            <div class="hud-chip warn" id="wormStatusChip">Need Worm</div>
+            <div class="hud-chip">Dice left: <strong id="diceLeftVal">8</strong></div>
+          </div>
+        </div>
+
+        <div class="dice-zone">
+          <div class="dice-box">
+            <div class="dice-box-label">
+              <span>Current Roll</span>
+              <span id="rollHint">Click Roll Dice to start</span>
+            </div>
+            <div id="rolledDiceRow" class="dice-row"></div>
+          </div>
+
+          <div class="dice-box">
+            <div class="dice-box-label">
+              <span>Kept Dice</span>
+              <span id="keptHint">0 locked</span>
+            </div>
+            <div id="lockedDiceRow" class="dice-row"></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div id="statusMsg" class="status-msg">Roll the 8 dice to begin your turn.</div>
+          <div class="action-buttons" id="actionButtons">
+            <button id="rollBtn" class="btn btn-primary">🎲 Roll Dice</button>
+            <button id="claimBtn" class="btn btn-success hidden">Take Tile</button>
+            <button id="stealBtn" class="btn btn-danger hidden">Steal Tile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Players & Stacks -->
+      <div>
+        <div class="section-header">
+          <span class="section-title">Players &amp; Tile Stacks</span>
+        </div>
+        <div id="playersGrid" class="players-grid"></div>
+      </div>
+
+      <!-- Log -->
+      <div id="logBar" class="log-bar"></div>
+    </section>
+  </main>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>How to Play Regenwormen</h2>
+      <ul>
+        <li><strong>Goal:</strong> Collect the most <strong>worms</strong> on tiles before the grill runs out.</li>
+        <li><strong>Rolling:</strong> On your turn, roll all remaining dice (start with 8). Pick <strong>one symbol</strong> (`1–5` or Worm) that you haven't kept yet this turn, and keep <strong>all</strong> dice showing it.</li>
+        <li><strong>Scoring:</strong> Numbers `1–5` count face value. Each <strong>Worm = 5 points</strong>.</li>
+        <li><strong>Claiming a Tile:</strong> You must have kept <strong>at least 1 Worm</strong>. You may stop and either:
+          <br>• <strong>Take</strong> the grill tile matching your score (or the highest available lower grill tile), OR
+          <br>• <strong>Steal</strong> another player's <strong>top tile</strong> if your score matches it <em>exactly</em>.
+        </li>
+        <li><strong>Going Bust:</strong> If every rolled die shows a symbol you already kept, or you run out of dice without a valid claim, you bust! You return your top tile to the grill and flip the highest grill tile face-down (unless your returned tile is the highest).</li>
+        <li><strong>Game Over:</strong> Ends when no face-up tiles remain on the grill. Most worms wins (tiebreaker: highest-numbered tile).</li>
+      </ul>
+      <button id="closeRulesBtn" class="btn btn-primary">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameOverModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 id="winnerTitle">🏆 Game Over!</h2>
+      <div id="podiumList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="field-row" style="margin-top:6px;">
+        <button id="playAgainBtn" class="btn btn-primary" style="flex:1;">Play Again</button>
+        <button id="backToMenuBtn" class="btn btn-secondary" style="flex:1;">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    /* ============================================================
+       CONSTANTS & HELPERS
+    ============================================================ */
+    const FACES = [1, 2, 3, 4, 5, 'W'];
+    const PLAYER_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4'];
+    const BOT_NAMES = ['Pip', 'Barnaby', 'Ziggy', 'Milo', 'Noodle', 'Sprout'];
+
+    const wormCountForTile = (val) => {
+      if (val <= 24) return 1;
+      if (val <= 28) return 2;
+      if (val <= 32) return 3;
+      return 4;
+    };
+
+    const wormSvg = (size = 14, color = '#dc2626') => `
+      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4.5 16.5C4.5 13.5 7 12.5 8.5 14C10 15.5 12 15.5 13 13C14 10.5 16 9.5 17.5 10.5C19 11.5 20 9.5 19.5 7.5"
+              stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="19.3" cy="6.8" r="1.4" fill="${color}"/>
+      </svg>`;
+
+    document.getElementById('brandIcon').innerHTML = wormSvg(20, '#ffffff');
+
+    const dieValue = (face) => (face === 'W' ? 5 : Number(face));
+    const randomFace = () => FACES[Math.floor(Math.random() * FACES.length)];
+    const randomRoomCode = () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    };
+
+    /* ============================================================
+       SOUND ENGINE (Web Audio API)
+    ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.1, type = 'sine', vol = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    const sfx = {
+      roll: () => {
+        for (let i = 0; i < 4; i++) playTone(220 + Math.random() * 240, 0.05, 'triangle', 0.06, i * 0.045);
+      },
+      pick: () => playTone(520, 0.09, 'sine', 0.08),
+      claim: () => {
+        playTone(523, 0.1, 'triangle', 0.09, 0);
+        playTone(659, 0.14, 'triangle', 0.09, 0.09);
+      },
+      steal: () => {
+        playTone(587, 0.09, 'sawtooth', 0.06, 0);
+        playTone(784, 0.12, 'triangle', 0.09, 0.08);
+        playTone(987, 0.18, 'triangle', 0.09, 0.16);
+      },
+      bust: () => {
+        playTone(260, 0.16, 'sawtooth', 0.07, 0);
+        playTone(185, 0.28, 'sawtooth', 0.07, 0.15);
+      },
+      win: () => {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.09, i * 0.1));
+      }
+    };
+
+    /* ============================================================
+       PURE GAME ENGINE
+    ============================================================ */
+    function createInitialState(players, mode = 'solo') {
+      const grill = {};
+      for (let v = 21; v <= 36; v++) grill[v] = 'grill';
+      return {
+        mode, // 'online' | 'solo' | 'local'
+        status: 'playing', // 'playing' | 'gameover'
+        grill,
+        players: players.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          isBot: !!p.isBot,
+          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+          stack: [] // array of tile numbers; last element is top tile
+        })),
+        currentPlayerIdx: 0,
+        turn: freshTurn(),
+        lastEvent: 'Game started! Roll the dice to begin.',
+        lastEventType: 'info', // 'info' | 'good' | 'bust'
+        rollSeq: 0,
+        log: ['Game started!']
+      };
+    }
+
+    function freshTurn() {
+      return {
+        phase: 'ready_to_roll', // 'ready_to_roll' | 'choose_face' | 'decide' | 'bust_pause'
+        remainingDice: 8,
+        currentRoll: [],
+        lockedDice: [],
+        lockedFaces: []
+      };
+    }
+
+    function getTurnScore(turn) {
+      return turn.lockedDice.reduce((sum, f) => sum + dieValue(f), 0);
+    }
+
+    function hasWorm(turn) {
+      return turn.lockedFaces.includes('W');
+    }
+
+    function getClaimOptions(state) {
+      const { turn, grill, players, currentPlayerIdx } = state;
+      if (!hasWorm(turn)) return { grillTile: null, stealTargets: [] };
+      const score = getTurnScore(turn);
+      if (score < 21) return { grillTile: null, stealTargets: [] };
+
+      // Check stealable opponent top tiles (exact match)
+      const stealTargets = [];
+      players.forEach((p, idx) => {
+        if (idx !== currentPlayerIdx && p.stack.length > 0) {
+          const top = p.stack[p.stack.length - 1];
+          if (top === score) stealTargets.push({ playerIdx: idx, tile: top });
+        }
+      });
+
+      // Check highest available grill tile <= score
+      let grillTile = null;
+      for (let v = Math.min(score, 36); v >= 21; v--) {
+        if (grill[v] === 'grill') {
+          grillTile = v;
+          break;
+        }
+      }
+
+      return { grillTile, stealTargets };
+    }
+
+    function pushLog(state, text) {
+      state.log.unshift(text);
+      if (state.log.length > 25) state.log.pop();
+    }
+
+    function checkGameOver(state) {
+      const anyGrill = Object.values(state.grill).some((s) => s === 'grill');
+      if (!anyGrill) {
+        state.status = 'gameover';
+        state.lastEvent = 'All grill tiles are gone — Game Over!';
+        state.lastEventType = 'good';
+        pushLog(state, 'Game Over! Counting worms...');
+        return true;
+      }
+      return false;
+    }
+
+    function advanceTurn(state) {
+      if (checkGameOver(state)) return;
+      state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      state.turn = freshTurn();
+    }
+
+    function applyBust(state, reason) {
+      const player = state.players[state.currentPlayerIdx];
+      let msg = `${player.name} busted (${reason})!`;
+
+      if (player.stack.length > 0) {
+        const returned = player.stack.pop();
+        state.grill[returned] = 'grill';
+
+        // Find highest face-up grill tile
+        let highest = null;
+        for (let v = 36; v >= 21; v--) {
+          if (state.grill[v] === 'grill') {
+            highest = v;
+            break;
+          }
+        }
+        if (highest !== null && highest !== returned) {
+          state.grill[highest] = 'flipped';
+          msg += ` Returned #${returned} and flipped #${highest}.`;
+        } else {
+          msg += ` Returned #${returned} (highest tile, none flipped).`;
+        }
+      } else {
+        msg += ' No tile to return.';
+      }
+
+      state.lastEvent = msg;
+      state.lastEventType = 'bust';
+      pushLog(state, msg);
+      advanceTurn(state);
+    }
+
+    function doRoll(state) {
+      if (state.status !== 'playing') return false;
+      const { turn } = state;
+      if (turn.phase !== 'ready_to_roll' && turn.phase !== 'decide') return false;
+      if (turn.remainingDice <= 0) return false;
+
+      const rolled = [];
+      for (let i = 0; i < turn.remainingDice; i++) rolled.push(randomFace());
+      turn.currentRoll = rolled;
+      state.rollSeq += 1;
+
+      const hasSelectable = rolled.some((f) => !turn.lockedFaces.includes(f));
+      if (!hasSelectable) {
+        const player = state.players[state.currentPlayerIdx];
+        turn.phase = 'bust_pause';
+        state.lastEvent = `${player.name} rolled [${rolled.join(', ')}] — all faces already kept! BUST!`;
+        state.lastEventType = 'bust';
+        return 'bust_roll';
+      }
+
+      turn.phase = 'choose_face';
+      const player = state.players[state.currentPlayerIdx];
+      state.lastEvent = `${player.name} rolled ${rolled.length} ${rolled.length === 1 ? 'die' : 'dice'}. Pick a symbol to keep.`;
+      state.lastEventType = 'info';
+      return 'rolled';
+    }
+
+    function doPickFace(state, face) {
+      if (state.status !== 'playing') return false;
+      const { turn } = state;
+      if (turn.phase !== 'choose_face') return false;
+      if (turn.lockedFaces.includes(face)) return false;
+
+      const matching = turn.currentRoll.filter((f) => f === face);
+      if (matching.length === 0) return false;
+
+      turn.lockedFaces.push(face);
+      turn.lockedDice.push(...matching);
+      turn.remainingDice -= matching.length;
+      turn.currentRoll = [];
+
+      const score = getTurnScore(turn);
+      const { grillTile, stealTargets } = getClaimOptions(state);
+      const canClaim = grillTile !== null || stealTargets.length > 0;
+      const player = state.players[state.currentPlayerIdx];
+
+      if (turn.remainingDice === 0 && !canClaim) {
+        const reason = !hasWorm(turn) ? 'no worm kept' : `score ${score} too low`;
+        applyBust(state, reason);
+        return 'busted';
+      }
+
+      turn.phase = 'decide';
+      const faceLabel = face === 'W' ? 'Worm' : face;
+      state.lastEvent = `${player.name} kept ${matching.length}× ${faceLabel} (Score: ${score}).`;
+      state.lastEventType = canClaim ? 'good' : 'info';
+      return 'picked';
+    }
+
+    function doClaimGrill(state) {
+      if (state.status !== 'playing') return false;
+      if (state.turn.phase !== 'decide') return false;
+      const { grillTile } = getClaimOptions(state);
+      if (grillTile === null) return false;
+
+      const player = state.players[state.currentPlayerIdx];
+      state.grill[grillTile] = 'taken';
+      player.stack.push(grillTile);
+      const msg = `${player.name} claimed tile #${grillTile} (${wormCountForTile(grillTile)}🪱) with ${getTurnScore(state.turn)} pts!`;
+      state.lastEvent = msg;
+      state.lastEventType = 'good';
+      pushLog(state, msg);
+      advanceTurn(state);
+      return 'claimed';
+    }
+
+    function doSteal(state, targetPlayerIdx) {
+      if (state.status !== 'playing') return false;
+      if (state.turn.phase !== 'decide') return false;
+      const { stealTargets } = getClaimOptions(state);
+      const match = stealTargets.find((t) => t.playerIdx === targetPlayerIdx);
+      if (!match) return false;
+
+      const player = state.players[state.currentPlayerIdx];
+      const victim = state.players[targetPlayerIdx];
+      const stolen = victim.stack.pop();
+      player.stack.push(stolen);
+
+      const msg = `${player.name} STOLE tile #${stolen} (${wormCountForTile(stolen)}🪱) from ${victim.name}!`;
+      state.lastEvent = msg;
+      state.lastEventType = 'good';
+      pushLog(state, msg);
+      advanceTurn(state);
+      return 'stolen';
+    }
+
+    function getRankings(players) {
+      return players
+        .map((p) => {
+          const worms = p.stack.reduce((s, t) => s + wormCountForTile(t), 0);
+          const highestTile = p.stack.length ? Math.max(...p.stack) : 0;
+          return { ...p, worms, highestTile };
+        })
+        .sort((a, b) => b.worms - a.worms || b.highestTile - a.highestTile);
+    }
+
+    /* ============================================================
+       BOT AI HEURISTIC
+    ============================================================ */
+    function chooseBotAction(state) {
+      const { turn } = state;
+      if (turn.phase === 'ready_to_roll') return { type: 'roll' };
+
+      if (turn.phase === 'choose_face') {
+        const counts = {};
+        for (const f of turn.currentRoll) {
+          if (!turn.lockedFaces.includes(f)) counts[f] = (counts[f] || 0) + 1;
+        }
+        const options = Object.keys(counts).map((k) => (k === 'W' ? 'W' : Number(k)));
+        let bestFace = options[0];
+        let bestWeight = -1;
+
+        for (const f of options) {
+          const pts = counts[f] * dieValue(f);
+          let weight = pts;
+          if (f === 'W' && !hasWorm(turn)) weight += 9;
+          if (f === 5 && hasWorm(turn)) weight += 2;
+          if (turn.remainingDice - counts[f] <= 2 && !hasWorm(turn) && f !== 'W') weight -= 6;
+          if (weight > bestWeight) {
+            bestWeight = weight;
+            bestFace = f;
+          }
+        }
+        return { type: 'pick', face: bestFace };
+      }
+
+      if (turn.phase === 'decide') {
+        const { grillTile, stealTargets } = getClaimOptions(state);
+        if (stealTargets.length > 0) {
+          return { type: 'steal', targetPlayerIdx: stealTargets[0].playerIdx };
+        }
+        if (grillTile !== null) {
+          if (turn.remainingDice === 0) return { type: 'claim' };
+          const worms = wormCountForTile(grillTile);
+          // Stop if high-worm tile or few dice left
+          if (worms >= 3) return { type: 'claim' };
+          if (turn.remainingDice <= 2) return { type: 'claim' };
+          if (worms >= 2 && turn.remainingDice <= 3) return { type: 'claim' };
+          if (turn.lockedFaces.length >= 4) return { type: 'claim' };
+        }
+        return { type: 'roll' };
+      }
+
+      return null;
+    }
+
+    /* ============================================================
+       APP & MULTIPLAYER STATE (TRYSTERO P2P)
+    ============================================================ */
+    let gameState = null;
+    let botTimer = null;
+    let bustPauseTimer = null;
+
+    const net = {
+      active: false,
+      isHost: false,
+      roomCode: '',
+      room: null,
+      selfId: '',
+      myName: '',
+      hostId: '',
+      lobbyPlayers: [], // [{ id, name, isBot }]
+      sendState: null,
+      sendLobby: null,
+      sendAct: null,
+      sendHello: null
+    };
+
+    let localSetupPlayers = [
+      { id: 'p1', name: 'Player 1', isBot: false },
+      { id: 'p2', name: 'Player 2', isBot: false }
+    ];
+
+    function showToast(msg) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    async function loadTrystero() {
+      try {
+        return await import('https://esm.run/trystero');
+      } catch (err) {
+        return await import('https://esm.run/trystero/mqtt');
+      }
+    }
+
+    async function connectOnlineRoom(code, name, asHost) {
+      const statusEl = document.getElementById('onlineStatus');
+      statusEl.textContent = 'Connecting to P2P room…';
+      document.getElementById('createRoomBtn').disabled = true;
+      document.getElementById('joinRoomBtn').disabled = true;
+
+      try {
+        const { joinRoom, selfId } = await loadTrystero();
+        leaveOnlineRoom(false);
+
+        const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        const room = joinRoom({ appId: 'regenwormen-pickomino-p2p-v1' }, `rw-${cleanCode}`);
+
+        const [sendState, onState] = room.makeAction('state');
+        const [sendLobby, onLobby] = room.makeAction('lobby');
+        const [sendAct, onAct] = room.makeAction('act');
+        const [sendHello, onHello] = room.makeAction('hello');
+
+        net.active = true;
+        net.isHost = asHost;
+        net.roomCode = cleanCode;
+        net.room = room;
+        net.selfId = selfId;
+        net.myName = name;
+        net.hostId = asHost ? selfId : '';
+        net.sendState = sendState;
+        net.sendLobby = sendLobby;
+        net.sendAct = sendAct;
+        net.sendHello = sendHello;
+        net.lobbyPlayers = asHost ? [{ id: selfId, name, isBot: false }] : [];
+
+        // Update URL with ?room=CODE without reloading
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', cleanCode);
+        window.history.replaceState({}, '', url);
+
+        room.onPeerJoin((peerId) => {
+          if (net.isHost) {
+            // Send current lobby or game state to new peer
+            sendLobby({ hostId: selfId, players: net.lobbyPlayers }, peerId);
+            if (gameState) sendState(gameState, peerId);
+          } else {
+            // Announce ourselves to peers (host will pick it up)
+            sendHello({ name: net.myName }, peerId);
+          }
+        });
+
+        room.onPeerLeave((peerId) => {
+          if (net.isHost) {
+            const idx = net.lobbyPlayers.findIndex((p) => p.id === peerId);
+            if (idx !== -1 && !gameState) {
+              net.lobbyPlayers.splice(idx, 1);
+              broadcastLobby();
+              renderOnlineLobby();
+            } else if (gameState) {
+              const p = gameState.players.find((pl) => pl.id === peerId);
+              if (p) showToast(`${p.name} disconnected`);
+            }
+          } else if (peerId === net.hostId) {
+            showToast('Host disconnected from room');
+          }
+        });
+
+        onHello((data, peerId) => {
+          if (!net.isHost) return;
+          if (gameState) {
+            // Rejoining or late peer gets current state
+            sendState(gameState, peerId);
+            return;
+          }
+          if (net.lobbyPlayers.length >= 7) return;
+          const existing = net.lobbyPlayers.find((p) => p.id === peerId);
+          if (!existing) {
+            net.lobbyPlayers.push({ id: peerId, name: (data.name || 'Guest').slice(0, 16), isBot: false });
+          } else {
+            existing.name = (data.name || existing.name).slice(0, 16);
+          }
+          broadcastLobby();
+          renderOnlineLobby();
+        });
+
+        onLobby((data) => {
+          if (net.isHost) return;
+          net.hostId = data.hostId;
+          net.lobbyPlayers = data.players || [];
+          renderOnlineLobby();
+        });
+
+        onState((state) => {
+          if (net.isHost) return;
+          const prevSeq = gameState ? gameState.rollSeq : -1;
+          gameState = state;
+          showScreen('game');
+          renderGame(state.rollSeq !== prevSeq);
+        });
+
+        onAct((action, peerId) => {
+          if (!net.isHost || !gameState) return;
+          const activePlayer = gameState.players[gameState.currentPlayerIdx];
+          if (!activePlayer || activePlayer.id !== peerId) return;
+          executeAuthoritativeAction(action);
+        });
+
+        // Show waiting room UI
+        document.getElementById('onlineJoinView').classList.add('hidden');
+        document.getElementById('onlineWaitingView').classList.remove('hidden');
+        document.getElementById('displayRoomCode').textContent = cleanCode;
+        updateRoomPill();
+        renderOnlineLobby();
+
+        if (!asHost) {
+          // Periodically say hello until host responds
+          const helloLoop = setInterval(() => {
+            if (!net.active || net.hostId || gameState) {
+              clearInterval(helloLoop);
+              return;
+            }
+            sendHello({ name: net.myName });
+          }, 1200);
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Could not connect to P2P relays. Check your internet connection and try again.';
+      } finally {
+        document.getElementById('createRoomBtn').disabled = false;
+        document.getElementById('joinRoomBtn').disabled = false;
+      }
+    }
+
+    function broadcastLobby() {
+      if (net.active && net.isHost && net.sendLobby) {
+        net.sendLobby({ hostId: net.selfId, players: net.lobbyPlayers });
+      }
+    }
+
+    function broadcastState() {
+      if (net.active && net.isHost && net.sendState && gameState) {
+        net.sendState(gameState);
+      }
+    }
+
+    function leaveOnlineRoom(resetUrl = true) {
+      if (net.room) {
+        try { net.room.leave(); } catch (_) {}
+      }
+      net.active = false;
+      net.isHost = false;
+      net.room = null;
+      net.roomCode = '';
+      net.hostId = '';
+      net.lobbyPlayers = [];
+      if (resetUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('room');
+        window.history.replaceState({}, '', url);
+      }
+      document.getElementById('onlineJoinView').classList.remove('hidden');
+      document.getElementById('onlineWaitingView').classList.add('hidden');
+      updateRoomPill();
+    }
+
+    function updateRoomPill() {
+      const pill = document.getElementById('roomPill');
+      if (net.active) {
+        pill.textContent = `Room ${net.roomCode} 📋`;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    /* ============================================================
+       ACTION DISPATCH & TURN ORCHESTRATION
+    ============================================================ */
+    function isMyTurn() {
+      if (!gameState || gameState.status !== 'playing') return false;
+      const active = gameState.players[gameState.currentPlayerIdx];
+      if (!active || active.isBot) return false;
+      if (gameState.mode === 'online') return active.id === net.selfId;
+      return true;
+    }
+
+    function dispatchAction(action) {
+      if (!gameState || gameState.status !== 'playing') return;
+      if (gameState.mode === 'online' && !net.isHost) {
+        if (!isMyTurn()) return;
+        net.sendAct(action);
+        return;
+      }
+      executeAuthoritativeAction(action);
+    }
+
+    function executeAuthoritativeAction(action) {
+      if (!gameState || gameState.status !== 'playing') return;
+      clearTimeout(botTimer);
+
+      let result = false;
+      let animateRoll = false;
+
+      if (action.type === 'roll') {
+        result = doRoll(gameState);
+        animateRoll = !!result;
+        if (result === 'rolled') sfx.roll();
+        else if (result === 'bust_roll') {
+          sfx.bust();
+          broadcastState();
+          renderGame(true);
+          clearTimeout(bustPauseTimer);
+          bustPauseTimer = setTimeout(() => {
+            if (!gameState || gameState.turn.phase !== 'bust_pause') return;
+            applyBust(gameState, 'no new faces rolled');
+            broadcastState();
+            renderGame(false);
+            scheduleBotIfNeeded();
+          }, 1450);
+          return;
+        }
+      } else if (action.type === 'pick') {
+        result = doPickFace(gameState, action.face);
+        if (result === 'picked') sfx.pick();
+        else if (result === 'busted') sfx.bust();
+      } else if (action.type === 'claim') {
+        result = doClaimGrill(gameState);
+        if (result === 'claimed') sfx.claim();
+      } else if (action.type === 'steal') {
+        result = doSteal(gameState, action.targetPlayerIdx);
+        if (result === 'stolen') sfx.steal();
+      }
+
+      if (!result) return;
+      if (gameState.status === 'gameover') sfx.win();
+
+      broadcastState();
+      renderGame(animateRoll);
+      scheduleBotIfNeeded();
+    }
+
+    function scheduleBotIfNeeded() {
+      clearTimeout(botTimer);
+      if (!gameState || gameState.status !== 'playing') return;
+      if (gameState.mode === 'online' && !net.isHost) return;
+      const active = gameState.players[gameState.currentPlayerIdx];
+      if (!active || !active.isBot) return;
+      if (gameState.turn.phase === 'bust_pause') return;
+
+      botTimer = setTimeout(() => {
+        if (!gameState || gameState.status !== 'playing') return;
+        const move = chooseBotAction(gameState);
+        if (move) executeAuthoritativeAction(move);
+      }, 850);
+    }
+
+    /* ============================================================
+       RENDERING
+    ============================================================ */
+    function showScreen(which) {
+      document.getElementById('lobbyScreen').classList.toggle('hidden', which !== 'lobby');
+      document.getElementById('gameScreen').classList.toggle('hidden', which !== 'game');
+      document.getElementById('menuBtn').classList.toggle('hidden', which !== 'game');
+      if (which === 'lobby') {
+        document.getElementById('gameOverModal').classList.add('hidden');
+      }
+    }
+
+    function renderDieHtml(face, classes = '') {
+      if (face === 'W') {
+        return `
+          <div class="die ${classes}" data-face="W">
+            ${wormSvg(30, '#dc2626')}
+            <span class="die-worm-val">5</span>
+          </div>`;
+      }
+      const pipMap = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8]
+      };
+      const cells = Array.from({ length: 9 }, (_, i) =>
+        pipMap[face].includes(i) ? '<span class="pip"></span>' : '<span></span>'
+      ).join('');
+      return `
+        <div class="die ${classes}" data-face="${face}">
+          <div class="pips">${cells}</div>
+        </div>`;
+    }
+
+    function renderTileWorms(count, muted = false) {
+      const color = muted ? 'rgba(255,255,255,0.18)' : (count === 4 ? '#dc2626' : count === 3 ? '#ea580c' : count === 2 ? '#d97706' : '#059669');
+      return Array.from({ length: count }, () => wormSvg(13, color)).join('');
+    }
+
+    function renderGame(animateRoll = false) {
+      if (!gameState) return;
+      const { grill, players, currentPlayerIdx, turn, status } = gameState;
+      const activePlayer = players[currentPlayerIdx];
+      const canAct = isMyTurn();
+      const { grillTile, stealTargets } = getClaimOptions(gameState);
+
+      // 1. Grill
+      const grillEl = document.getElementById('grillGrid');
+      let remainingGrill = 0;
+      let grillHtml = '';
+      for (let v = 21; v <= 36; v++) {
+        const st = grill[v];
+        if (st === 'grill') remainingGrill++;
+        const isClaimable = canAct && turn.phase === 'decide' && grillTile === v;
+        const cls = st === 'flipped' ? 'flipped' : st === 'taken' ? 'taken' : (isClaimable ? 'claimable' : '');
+        const worms = wormCountForTile(v);
+
+        if (st === 'taken') {
+          grillHtml += `
+            <div class="tile taken">
+              <div class="tile-num" style="opacity:0.45;">${v}</div>
+              <div class="tile-divider"></div>
+              <div class="tile-worms"></div>
+            </div>`;
+        } else if (st === 'flipped') {
+          grillHtml += `
+            <div class="tile flipped" title="Removed from game">
+              <div class="tile-num">${v}</div>
+              <div class="tile-divider"></div>
+              <div class="tile-worms">${renderTileWorms(worms, true)}</div>
+            </div>`;
+        } else {
+          grillHtml += `
+            <div class="tile ${cls}" ${isClaimable ? 'data-claim="grill"' : ''}>
+              ${isClaimable ? '<span class="tile-badge">TAKE</span>' : ''}
+              <div class="tile-num">${v}</div>
+              <div class="tile-divider"></div>
+              <div class="tile-worms">${renderTileWorms(worms)}</div>
+            </div>`;
+        }
+      }
+      grillEl.innerHTML = grillHtml;
+      document.getElementById('grillRemainingLabel').textContent = `${remainingGrill} left`;
+
+      // Bind grill claim clicks
+      grillEl.querySelectorAll('[data-claim="grill"]').forEach((el) => {
+        el.addEventListener('click', () => dispatchAction({ type: 'claim' }));
+      });
+
+      // 2. Turn HUD
+      document.getElementById('turnDot').style.background = activePlayer.color;
+      document.getElementById('turnDot').style.boxShadow = `0 0 10px ${activePlayer.color}`;
+      const youSuffix = (gameState.mode === 'online' && activePlayer.id === net.selfId) ? ' (You)' : (activePlayer.isBot ? ' 🤖' : '');
+      document.getElementById('turnPlayerLabel').textContent = `${activePlayer.name}${youSuffix}'s Turn`;
+
+      const score = getTurnScore(turn);
+      document.getElementById('turnScoreVal').textContent = score;
+      document.getElementById('diceLeftVal').textContent = turn.remainingDice;
+
+      const wormChip = document.getElementById('wormStatusChip');
+      if (hasWorm(turn)) {
+        wormChip.textContent = '✓ Worm Kept';
+        wormChip.className = 'hud-chip ok';
+      } else {
+        wormChip.textContent = 'Need Worm';
+        wormChip.className = 'hud-chip warn';
+      }
+
+      // 3. Rolled Dice
+      const rolledRow = document.getElementById('rolledDiceRow');
+      if (turn.currentRoll.length === 0) {
+        rolledRow.innerHTML = `<span style="color:var(--text-muted); font-size:0.86rem;">${
+          turn.phase === 'ready_to_roll'
+            ? 'Ready to roll 8 dice'
+            : turn.remainingDice > 0
+              ? `Roll ${turn.remainingDice} remaining ${turn.remainingDice === 1 ? 'die' : 'dice'} or claim a tile`
+              : 'No dice remaining'
+        }</span>`;
+        document.getElementById('rollHint').textContent = turn.phase === 'ready_to_roll' ? 'Press Roll Dice' : 'Decide next move';
+      } else {
+        const sortedRoll = [...turn.currentRoll].sort((a, b) => (a === 'W' ? 6 : a) - (b === 'W' ? 6 : b));
+        rolledRow.innerHTML = sortedRoll
+          .map((face) => {
+            const alreadyLocked = turn.lockedFaces.includes(face);
+            const cls = [
+              animateRoll ? 'rolling' : '',
+              alreadyLocked ? 'disabled-face' : (canAct && turn.phase === 'choose_face' ? 'selectable' : '')
+            ].join(' ');
+            return renderDieHtml(face, cls);
+          })
+          .join('');
+        document.getElementById('rollHint').textContent =
+          turn.phase === 'bust_pause' ? 'BUST!' : (canAct ? 'Click a die to keep all matching' : 'Waiting for choice…');
+
+        if (canAct && turn.phase === 'choose_face') {
+          rolledRow.querySelectorAll('.die.selectable').forEach((dieEl) => {
+            const f = dieEl.dataset.face === 'W' ? 'W' : Number(dieEl.dataset.face);
+            dieEl.addEventListener('mouseenter', () => {
+              rolledRow.querySelectorAll(`.die[data-face="${dieEl.dataset.face}"]`).forEach((d) => d.classList.add('highlight-group'));
+            });
+            dieEl.addEventListener('mouseleave', () => {
+              rolledRow.querySelectorAll('.die.highlight-group').forEach((d) => d.classList.remove('highlight-group'));
+            });
+            dieEl.addEventListener('click', () => dispatchAction({ type: 'pick', face: f }));
+          });
+        }
+      }
+
+      // 4. Locked Dice
+      const lockedRow = document.getElementById('lockedDiceRow');
+      if (turn.lockedDice.length === 0) {
+        lockedRow.innerHTML = '<span style="color:var(--text-muted); font-size:0.86rem;">None yet</span>';
+      } else {
+        lockedRow.innerHTML = turn.lockedDice.map((f) => renderDieHtml(f, 'locked-die')).join('');
+      }
+      document.getElementById('keptHint').textContent = `${turn.lockedDice.length} locked`;
+
+      // 5. Status & Action Buttons
+      const statusEl = document.getElementById('statusMsg');
+      statusEl.textContent = gameState.lastEvent;
+      statusEl.className = `status-msg ${gameState.lastEventType === 'bust' ? 'bust' : gameState.lastEventType === 'good' ? 'good' : ''}`;
+
+      const rollBtn = document.getElementById('rollBtn');
+      const claimBtn = document.getElementById('claimBtn');
+      const stealBtn = document.getElementById('stealBtn');
+
+      const canRoll = canAct && (turn.phase === 'ready_to_roll' || (turn.phase === 'decide' && turn.remainingDice > 0));
+      rollBtn.disabled = !canRoll;
+      rollBtn.textContent = turn.phase === 'ready_to_roll' ? '🎲 Roll 8 Dice' : `🎲 Roll ${turn.remainingDice} Again`;
+
+      if (canAct && turn.phase === 'decide' && grillTile !== null) {
+        claimBtn.classList.remove('hidden');
+        claimBtn.textContent = `Take #${grillTile} (${wormCountForTile(grillTile)}🪱)`;
+      } else {
+        claimBtn.classList.add('hidden');
+      }
+
+      if (canAct && turn.phase === 'decide' && stealTargets.length > 0) {
+        const target = stealTargets[0];
+        stealBtn.classList.remove('hidden');
+        stealBtn.textContent = `Steal #${target.tile} from ${players[target.playerIdx].name}`;
+        stealBtn.onclick = () => dispatchAction({ type: 'steal', targetPlayerIdx: target.playerIdx });
+      } else {
+        stealBtn.classList.add('hidden');
+      }
+
+      // 6. Players Grid
+      const playersGrid = document.getElementById('playersGrid');
+      playersGrid.innerHTML = players
+        .map((p, idx) => {
+          const worms = p.stack.reduce((s, t) => s + wormCountForTile(t), 0);
+          const topTile = p.stack.length ? p.stack[p.stack.length - 1] : null;
+          const isTurn = idx === currentPlayerIdx && status === 'playing';
+          const isStealable = canAct && turn.phase === 'decide' && stealTargets.some((t) => t.playerIdx === idx);
+          const isMe = gameState.mode === 'online' && p.id === net.selfId;
+
+          const tileHtml = topTile
+            ? `
+              <div class="p-stack-wrap">
+                <div class="tile mini-tile">
+                  ${isStealable ? '<span class="tile-badge steal">STEAL</span>' : ''}
+                  <div class="tile-num">${topTile}</div>
+                  <div class="tile-divider"></div>
+                  <div class="tile-worms">${renderTileWorms(wormCountForTile(topTile))}</div>
+                </div>
+                <span class="stack-count">×${p.stack.length}</span>
+              </div>`
+            : `<div class="empty-stack">No tiles</div>`;
+
+          return `
+            <div class="player-card ${isTurn ? 'active-turn' : ''} ${isStealable ? 'stealable' : ''}" ${isStealable ? `data-steal="${idx}"` : ''}>
+              <div class="p-info">
+                <div class="p-name">
+                  <span style="width:10px;height:10px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
+                  <span>${escapeHtml(p.name)}${isMe ? ' (You)' : ''}${p.isBot ? ' 🤖' : ''}</span>
+                </div>
+                <div class="p-stats">
+                  <span><strong>${worms}</strong> 🪱</span>
+                  <span>•</span>
+                  <span>${p.stack.length} ${p.stack.length === 1 ? 'tile' : 'tiles'}</span>
+                </div>
+              </div>
+              ${tileHtml}
+            </div>`;
+        })
+        .join('');
+
+      playersGrid.querySelectorAll('[data-steal]').forEach((card) => {
+        card.addEventListener('click', () => dispatchAction({ type: 'steal', targetPlayerIdx: Number(card.dataset.steal) }));
+      });
+
+      // 7. Log
+      const logBar = document.getElementById('logBar');
+      logBar.innerHTML = gameState.log.map((l) => `<div class="log-entry">• ${escapeHtml(l)}</div>`).join('');
+
+      // 8. Game Over Modal
+      const overModal = document.getElementById('gameOverModal');
+      if (status === 'gameover') {
+        const ranked = getRankings(players);
+        document.getElementById('winnerTitle').textContent = `🏆 ${ranked[0].name} Wins!`;
+        document.getElementById('podiumList').innerHTML = ranked
+          .map((p, i) => `
+            <div class="podium-row ${i === 0 ? 'winner' : ''}">
+              <div><strong>#${i + 1} ${escapeHtml(p.name)}</strong> <span style="color:var(--text-muted); font-size:0.82rem;">(${p.stack.length} tiles${p.highestTile ? `, max #${p.highestTile}` : ''})</span></div>
+              <div style="font-weight:900; font-size:1.05rem;">${p.worms} 🪱</div>
+            </div>`)
+          .join('');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        playAgainBtn.classList.toggle('hidden', gameState.mode === 'online' && !net.isHost);
+        overModal.classList.remove('hidden');
+      } else {
+        overModal.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /* ============================================================
+       LOBBY UI RENDERING & EVENTS
+    ============================================================ */
+    function renderOnlineLobby() {
+      const list = document.getElementById('onlinePlayerList');
+      document.getElementById('onlinePlayerCount').textContent = net.lobbyPlayers.length;
+
+      list.innerHTML = net.lobbyPlayers
+        .map((p, idx) => {
+          const isHostPlayer = p.id === (net.isHost ? net.selfId : net.hostId);
+          const canRemove = net.isHost && p.isBot;
+          return `
+            <div class="player-row">
+              <div class="avatar" style="background:${PLAYER_COLORS[idx % PLAYER_COLORS.length]}">${escapeHtml(p.name[0]?.toUpperCase() || '?')}</div>
+              <div style="flex:1; font-weight:700;">${escapeHtml(p.name)}${p.id === net.selfId ? ' (You)' : ''}</div>
+              ${isHostPlayer ? '<span class="tag host">HOST</span>' : ''}
+              ${p.isBot ? '<span class="tag bot">BOT</span>' : ''}
+              ${canRemove ? `<button class="icon-btn" data-remove-bot="${p.id}" style="padding:4px 8px;">✕</button>` : ''}
+            </div>`;
+        })
+        .join('');
+
+      list.querySelectorAll('[data-remove-bot]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          net.lobbyPlayers = net.lobbyPlayers.filter((p) => p.id !== btn.dataset.removeBot);
+          broadcastLobby();
+          renderOnlineLobby();
+        });
+      });
+
+      const startBtn = document.getElementById('startOnlineBtn');
+      const addBotBtn = document.getElementById('addOnlineBotBtn');
+      const waitMsg = document.getElementById('waitingForHostMsg');
+
+      if (net.isHost) {
+        startBtn.classList.remove('hidden');
+        startBtn.disabled = net.lobbyPlayers.length < 2;
+        startBtn.textContent = net.lobbyPlayers.length < 2 ? 'Need at least 2 players' : `Start Game (${net.lobbyPlayers.length} players)`;
+        addBotBtn.classList.toggle('hidden', net.lobbyPlayers.length >= 7);
+        waitMsg.classList.add('hidden');
+      } else {
+        startBtn.classList.add('hidden');
+        addBotBtn.classList.add('hidden');
+        waitMsg.classList.remove('hidden');
+      }
+    }
+
+    function renderLocalPlayersSetup() {
+      const list = document.getElementById('localPlayersList');
+      list.innerHTML = localSetupPlayers
+        .map((p, idx) => `
+          <div class="player-row">
+            <div class="avatar" style="background:${PLAYER_COLORS[idx % PLAYER_COLORS.length]}">${idx + 1}</div>
+            <input type="text" value="${escapeHtml(p.name)}" maxlength="16" data-local-idx="${idx}" style="padding:7px 10px;" />
+            ${localSetupPlayers.length > 2 ? `<button class="icon-btn" data-remove-local="${idx}" style="padding:6px 10px;">✕</button>` : ''}
+          </div>`)
+        .join('');
+
+      list.querySelectorAll('[data-local-idx]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          localSetupPlayers[Number(inp.dataset.localIdx)].name = inp.value || `Player ${Number(inp.dataset.localIdx) + 1}`;
+        });
+      });
+      list.querySelectorAll('[data-remove-local]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          localSetupPlayers.splice(Number(btn.dataset.removeLocal), 1);
+          renderLocalPlayersSetup();
+        });
+      });
+      document.getElementById('addLocalPlayerBtn').disabled = localSetupPlayers.length >= 7;
+    }
+
+    // Mode tabs
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.mode;
+        document.getElementById('panelOnline').classList.toggle('hidden', mode !== 'online');
+        document.getElementById('panelSolo').classList.toggle('hidden', mode !== 'solo');
+        document.getElementById('panelLocal').classList.toggle('hidden', mode !== 'local');
+      });
+    });
+
+    // Online buttons
+    document.getElementById('createRoomBtn').addEventListener('click', () => {
+      const name = document.getElementById('onlineName').value.trim() || 'Host';
+      const code = document.getElementById('roomCodeInput').value.trim() || randomRoomCode();
+      connectOnlineRoom(code, name, true);
+    });
+
+    document.getElementById('joinRoomBtn').addEventListener('click', () => {
+      const name = document.getElementById('onlineName').value.trim() || 'Player';
+      const code = document.getElementById('roomCodeInput').value.trim();
+      if (!code) {
+        showToast('Enter a room code to join');
+        return;
+      }
+      connectOnlineRoom(code, name, false);
+    });
+
+    document.getElementById('addOnlineBotBtn').addEventListener('click', () => {
+      if (!net.isHost || net.lobbyPlayers.length >= 7) return;
+      const botNum = net.lobbyPlayers.filter((p) => p.isBot).length;
+      const name = BOT_NAMES[botNum % BOT_NAMES.length] + ' (Bot)';
+      net.lobbyPlayers.push({ id: `bot-${Date.now()}-${botNum}`, name, isBot: true });
+      broadcastLobby();
+      renderOnlineLobby();
+    });
+
+    document.getElementById('startOnlineBtn').addEventListener('click', () => {
+      if (!net.isHost || net.lobbyPlayers.length < 2) return;
+      gameState = createInitialState(net.lobbyPlayers, 'online');
+      broadcastState();
+      showScreen('game');
+      renderGame(false);
+      scheduleBotIfNeeded();
+    });
+
+    document.getElementById('leaveRoomBtn').addEventListener('click', () => leaveOnlineRoom(true));
+
+    function copyInviteLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', net.roomCode);
+      navigator.clipboard?.writeText(url.toString()).then(
+        () => showToast('Invite link copied!'),
+        () => showToast(`Room code: ${net.roomCode}`)
+      );
+    }
+    document.getElementById('copyLinkBtn').addEventListener('click', copyInviteLink);
+    document.getElementById('roomPill').addEventListener('click', copyInviteLink);
+
+    // Solo button
+    document.getElementById('startSoloBtn').addEventListener('click', () => {
+      leaveOnlineRoom(true);
+      const name = document.getElementById('soloName').value.trim() || 'You';
+      const botCount = Number(document.getElementById('botCountSelect').value);
+      const players = [{ id: 'human', name, isBot: false }];
+      for (let i = 0; i < botCount; i++) {
+        players.push({ id: `bot-${i}`, name: BOT_NAMES[i % BOT_NAMES.length], isBot: true });
+      }
+      gameState = createInitialState(players, 'solo');
+      showScreen('game');
+      renderGame(false);
+      scheduleBotIfNeeded();
+    });
+
+    // Local Pass & Play buttons
+    document.getElementById('addLocalPlayerBtn').addEventListener('click', () => {
+      if (localSetupPlayers.length >= 7) return;
+      const n = localSetupPlayers.length + 1;
+      localSetupPlayers.push({ id: `p${n}`, name: `Player ${n}`, isBot: false });
+      renderLocalPlayersSetup();
+    });
+
+    document.getElementById('startLocalBtn').addEventListener('click', () => {
+      leaveOnlineRoom(true);
+      const players = localSetupPlayers.map((p, i) => ({
+        id: `local-${i}`,
+        name: p.name.trim() || `Player ${i + 1}`,
+        isBot: false
+      }));
+      gameState = createInitialState(players, 'local');
+      showScreen('game');
+      renderGame(false);
+    });
+
+    // Game Action buttons
+    document.getElementById('rollBtn').addEventListener('click', () => dispatchAction({ type: 'roll' }));
+    document.getElementById('claimBtn').addEventListener('click', () => dispatchAction({ type: 'claim' }));
+
+    // Header & Modals
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    document.getElementById('rulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.remove('hidden');
+    });
+    document.getElementById('closeRulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('hidden');
+    });
+    document.getElementById('rulesModal').addEventListener('click', (e) => {
+      if (e.target.id === 'rulesModal') e.currentTarget.classList.add('hidden');
+    });
+
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      clearTimeout(botTimer);
+      clearTimeout(bustPauseTimer);
+      gameState = null;
+      showScreen('lobby');
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      if (!gameState) return;
+      const players = gameState.players.map((p) => ({ id: p.id, name: p.name, isBot: p.isBot }));
+      gameState = createInitialState(players, gameState.mode);
+      broadcastState();
+      renderGame(false);
+      scheduleBotIfNeeded();
+    });
+
+    document.getElementById('backToMenuBtn').addEventListener('click', () => {
+      clearTimeout(botTimer);
+      clearTimeout(bustPauseTimer);
+      gameState = null;
+      showScreen('lobby');
+    });
+
+    /* ============================================================
+       INIT
+    ============================================================ */
+    renderLocalPlayersSetup();
+
+    // Auto-fill room code if opened with ?room=XXXX
+    const params = new URLSearchParams(window.location.search);
+    const urlRoom = params.get('room');
+    if (urlRoom) {
+      document.getElementById('roomCodeInput').value = urlRoom.toUpperCase();
+      document.getElementById('onlineStatus').textContent = `Invited to room ${urlRoom.toUpperCase()} — enter your name and click Join Room!`;
+    }
+  </script>
+</body>
+</html>
