@@ -113,6 +113,11 @@
     }
     .icon-btn:hover { background: var(--bg-card-hover); }
     .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.7);
+      color: #a7f3d0;
+    }
 
     main {
       width: 100%;
@@ -1665,6 +1670,7 @@
 
             <div class="dock-actions">
               <button id="handModeBtn" class="icon-btn" title="Toggle mouse/touch shake-to-roll mode" style="padding:10px 12px;">✋ Hand Roll: ON</button>
+              <button id="phoneShakeBtn" class="icon-btn hidden" title="Toggle physical phone shake-to-roll" style="padding:10px 12px;">📱 Shake: OFF</button>
               <button id="rollBtn" class="btn btn-primary">🎲 Roll 8 Dice</button>
               <button id="claimBtn" class="btn btn-success hidden">Take Tile</button>
               <button id="stealBtn" class="btn btn-danger hidden">Steal Tile</button>
@@ -1819,6 +1825,7 @@
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         const now = audioCtx.currentTime + delay;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -2172,6 +2179,35 @@
     let cupPourTimer = null;
     let diceCycleTimers = [];
     let handRollEnabled = true;
+    let phoneShakeEnabled = false;
+    const PHONE_SHAKE_KEY = 'rw_phone_shake_v1';
+
+    const phoneShakeState = {
+      active: false,
+      armed: false,
+      energy: 0,
+      peaks: 0,
+      lastPeakAt: 0,
+      lastTime: 0,
+      lastMotionAt: 0,
+      cooldownUntil: 0,
+      gravInit: false,
+      gx: 0,
+      gy: 0,
+      gz: 0,
+      prevAx: 0,
+      prevAy: 0,
+      vx: 0,
+      vy: 0,
+      cupX: 0,
+      cupY: 0,
+      cupRot: 0,
+      hash: 2166136261,
+      lastRattleAt: 0,
+      lastVibrateAt: 0,
+      lastNetShakeAt: 0,
+      settleTimer: null
+    };
 
     const shakeState = {
       active: false,
@@ -3259,7 +3295,10 @@
       statusEl.className = `dice-zone-status ${gameState.lastEventType === 'bust' ? 'bust' : gameState.lastEventType === 'good' ? 'good' : ''}`;
 
       const canRollNow = canAct && (turn.phase === 'ready_to_roll' || (turn.phase === 'decide' && turn.remainingDice > 0));
-      if (!canRollNow) diceTableZone.classList.remove('shaking');
+      if (!canRollNow) {
+        diceTableZone.classList.remove('shaking');
+        if (phoneShakeState.active) cancelPhoneShake(true);
+      }
 
       if (turn.currentRoll.length === 0) {
         const shakeHandle = (handRollEnabled && canRollNow)
@@ -3268,11 +3307,14 @@
                 <span style="font-size:1.15rem; line-height:1;">🎲</span>
                 <span>×${turn.remainingDice}</span>
               </div>
-              <div class="shake-hint-pill">✋ Hold &amp; shake cup • Right-click or drag out to cancel</div>
+              <div class="shake-hint-pill">${phoneShakeEnabled ? '📱 Shake phone or hold &amp; shake cup' : '✋ Hold &amp; shake cup • Right-click or drag out to cancel'}</div>
             </div>`
           : '';
+        const phoneOnlyHint = (!shakeHandle && phoneShakeEnabled && canRollNow)
+          ? `<div class="shake-hint-pill">📱 Shake your phone to roll ${turn.remainingDice} ${turn.remainingDice === 1 ? 'die' : 'dice'}!</div>`
+          : '';
         rolledRow.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-          ${shakeHandle || `<span style="color:rgba(255,255,255,0.58); font-size:0.9rem; font-weight:600;">${
+          ${shakeHandle || phoneOnlyHint || `<span style="color:rgba(255,255,255,0.58); font-size:0.9rem; font-weight:600;">${
             turn.phase === 'ready_to_roll'
               ? (canAct ? 'Press Roll 8 Dice to toss onto the table' : `Waiting for ${escapeHtml(activePlayer.name)} to roll…`)
               : turn.remainingDice > 0
@@ -3799,6 +3841,7 @@
       if (!canShakeNow()) return;
       // Only start shaking when grabbing the leather cup handle (lets rest of table scroll freely on mobile!)
       if (!e.target.closest('#cupGrabHandle')) return;
+      if (phoneShakeState.active) cancelPhoneShake(true);
       e.preventDefault();
       diceTableZoneEl.setPointerCapture(e.pointerId);
 
@@ -3936,6 +3979,287 @@
     diceTableZoneEl.addEventListener('pointerup', finishShake);
     diceTableZoneEl.addEventListener('pointercancel', finishShake);
 
+    // Physical Phone Shake-to-Roll (DeviceMotionEvent Accelerometer Engine)
+    const phoneShakeBtn = document.getElementById('phoneShakeBtn');
+    const supportsDeviceMotion = typeof window.DeviceMotionEvent !== 'undefined';
+    const requiresMotionPermission = supportsDeviceMotion && typeof window.DeviceMotionEvent.requestPermission === 'function';
+    const isTouchCapableDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || requiresMotionPermission;
+
+    function updatePhoneShakeBtnUI() {
+      if (!phoneShakeBtn) return;
+      phoneShakeBtn.textContent = phoneShakeEnabled ? '📱 Shake: ON' : '📱 Shake: OFF';
+      phoneShakeBtn.classList.toggle('active', phoneShakeEnabled);
+    }
+
+    function canPhoneShakeNow() {
+      if (!phoneShakeEnabled || shakeState.active || !gameState || !isMyTurn()) return false;
+      if (gameState.status !== 'playing') return false;
+      const { phase, remainingDice } = gameState.turn;
+      return phase === 'ready_to_roll' || (phase === 'decide' && remainingDice > 0);
+    }
+
+    function mixPhoneEntropy(val) {
+      phoneShakeState.hash ^= (val | 0);
+      phoneShakeState.hash = Math.imul(phoneShakeState.hash, 16777619) >>> 0;
+    }
+
+    function isPhoneShakeArmed() {
+      return (phoneShakeState.energy >= 2.4 && phoneShakeState.peaks >= 2) || phoneShakeState.energy >= 4.2;
+    }
+
+    function cancelPhoneShake(silent = true) {
+      clearTimeout(phoneShakeState.settleTimer);
+      phoneShakeState.settleTimer = null;
+      if (!phoneShakeState.active) return;
+      phoneShakeState.active = false;
+      phoneShakeState.armed = false;
+      phoneShakeState.energy = 0;
+      phoneShakeState.peaks = 0;
+      diceTableZoneEl.classList.remove('shaking');
+      hideCupOverlay();
+      if (net.active && net.sendShake) {
+        net.sendShake({ active: false });
+      }
+      if (!silent) showToast('Shake cancelled');
+    }
+
+    function commitPhoneShakeRoll() {
+      clearTimeout(phoneShakeState.settleTimer);
+      phoneShakeState.settleTimer = null;
+      if (!phoneShakeState.active) return;
+      const armed = isPhoneShakeArmed();
+      const canRoll = canPhoneShakeNow();
+      const seed = phoneShakeState.hash >>> 0;
+      const vx = Number(Math.max(-2.2, Math.min(2.2, phoneShakeState.vx)).toFixed(3));
+      const vy = Number(Math.max(-2.2, Math.min(2.2, phoneShakeState.vy)).toFixed(3));
+      const cupX = phoneShakeState.cupX;
+      const cupY = phoneShakeState.cupY;
+      const cupRot = phoneShakeState.cupRot;
+
+      phoneShakeState.active = false;
+      phoneShakeState.armed = false;
+      phoneShakeState.energy = 0;
+      phoneShakeState.peaks = 0;
+      diceTableZoneEl.classList.remove('shaking');
+
+      if (net.active && net.sendShake) {
+        net.sendShake({ active: false });
+      }
+
+      if (!armed || !canRoll) {
+        hideCupOverlay();
+        return;
+      }
+
+      phoneShakeState.cooldownUntil = performance.now() + 900;
+      try { navigator.vibrate?.([25, 20, 40]); } catch (_) {}
+
+      dispatchAction({
+        type: 'roll',
+        throwData: {
+          seed,
+          vx,
+          vy,
+          cupX,
+          cupY,
+          cupRot,
+          hand: true
+        }
+      });
+    }
+
+    function handleDeviceMotion(e) {
+      if (!phoneShakeEnabled) return;
+      const now = performance.now();
+      if (now < phoneShakeState.cooldownUntil) return;
+      if (!canPhoneShakeNow()) {
+        if (phoneShakeState.active) cancelPhoneShake(true);
+        return;
+      }
+
+      const acc = e.acceleration;
+      const accG = e.accelerationIncludingGravity;
+      let lx = 0, ly = 0, lz = 0;
+
+      if (acc && acc.x !== null && acc.y !== null && acc.z !== null &&
+          (Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z) > 0.01 || !accG)) {
+        lx = acc.x;
+        ly = acc.y;
+        lz = acc.z;
+      } else if (accG && accG.x !== null && accG.y !== null && accG.z !== null) {
+        if (!phoneShakeState.gravInit) {
+          phoneShakeState.gx = accG.x;
+          phoneShakeState.gy = accG.y;
+          phoneShakeState.gz = accG.z;
+          phoneShakeState.gravInit = true;
+          phoneShakeState.lastTime = now;
+          return;
+        }
+        const alpha = 0.8;
+        phoneShakeState.gx = alpha * phoneShakeState.gx + (1 - alpha) * accG.x;
+        phoneShakeState.gy = alpha * phoneShakeState.gy + (1 - alpha) * accG.y;
+        phoneShakeState.gz = alpha * phoneShakeState.gz + (1 - alpha) * accG.z;
+        lx = accG.x - phoneShakeState.gx;
+        ly = accG.y - phoneShakeState.gy;
+        lz = accG.z - phoneShakeState.gz;
+      } else {
+        return;
+      }
+
+      const dt = phoneShakeState.lastTime ? Math.max(5, Math.min(80, now - phoneShakeState.lastTime)) : 16;
+      phoneShakeState.lastTime = now;
+      const dtSec = dt / 1000;
+      const mag = Math.hypot(lx, ly, lz);
+
+      const SHAKE_START_MAG = 10.5;
+      const SHAKE_CONT_MAG = 6.5;
+
+      if (!phoneShakeState.active) {
+        if (mag < SHAKE_START_MAG) return;
+        phoneShakeState.active = true;
+        phoneShakeState.armed = false;
+        phoneShakeState.energy = 0;
+        phoneShakeState.peaks = 0;
+        phoneShakeState.lastPeakAt = 0;
+        phoneShakeState.prevAx = lx;
+        phoneShakeState.prevAy = ly;
+        phoneShakeState.vx = 0;
+        phoneShakeState.vy = 0;
+        phoneShakeState.cupX = 0;
+        phoneShakeState.cupY = 12;
+        phoneShakeState.cupRot = 0;
+        phoneShakeState.hash = (2166136261 ^ Math.round(lx * 37) ^ Math.round(ly * 53) ^ Math.round(lz * 71) ^ (Date.now() & 0xffff)) >>> 0;
+        phoneShakeState.lastRattleAt = 0;
+        phoneShakeState.lastVibrateAt = 0;
+        phoneShakeState.lastNetShakeAt = 0;
+        diceTableZoneEl.classList.add('shaking');
+      }
+
+      if (mag >= SHAKE_CONT_MAG) {
+        phoneShakeState.lastMotionAt = now;
+        phoneShakeState.energy += Math.max(0, mag - 5.0) * dtSec;
+
+        const reversed = (lx * phoneShakeState.prevAx < -12) || (ly * phoneShakeState.prevAy < -12);
+        if ((mag >= SHAKE_START_MAG || reversed) && now - phoneShakeState.lastPeakAt > 85) {
+          phoneShakeState.peaks += 1;
+          phoneShakeState.lastPeakAt = now;
+        }
+        phoneShakeState.prevAx = lx;
+        phoneShakeState.prevAy = ly;
+
+        mixPhoneEntropy(Math.round(lx * 100));
+        mixPhoneEntropy(Math.round(ly * 100));
+        mixPhoneEntropy(Math.round(lz * 100));
+        mixPhoneEntropy(Math.round(now * 3));
+
+        phoneShakeState.vx = lx * 0.12;
+        phoneShakeState.vy = -ly * 0.12;
+        phoneShakeState.cupX = Math.round(Math.max(-110, Math.min(110, lx * 5.2)));
+        phoneShakeState.cupY = Math.round(Math.max(-38, Math.min(46, -ly * 3.4)));
+        phoneShakeState.cupRot = Math.round(Math.max(-28, Math.min(28, lx * 1.9)));
+
+        const armed = isPhoneShakeArmed();
+        phoneShakeState.armed = armed;
+        const count = gameState.turn.remainingDice;
+        const cap = armed
+          ? `Stop shaking to toss ${count} ${count === 1 ? 'die' : 'dice'}! ✓`
+          : '📱 Keep shaking phone…';
+        renderLiveCup(count, cap, phoneShakeState.cupX, phoneShakeState.cupY, phoneShakeState.cupRot, true);
+
+        if (now - phoneShakeState.lastRattleAt > 75) {
+          sfx.rattle();
+          phoneShakeState.lastRattleAt = now;
+        }
+        if (now - phoneShakeState.lastVibrateAt > 95) {
+          try { navigator.vibrate?.(18); } catch (_) {}
+          phoneShakeState.lastVibrateAt = now;
+        }
+        if (net.active && net.sendShake && now - phoneShakeState.lastNetShakeAt > 60) {
+          phoneShakeState.lastNetShakeAt = now;
+          net.sendShake({
+            active: true,
+            x: phoneShakeState.cupX,
+            y: phoneShakeState.cupY,
+            rot: phoneShakeState.cupRot,
+            count,
+            rattle: true
+          });
+        }
+
+        clearTimeout(phoneShakeState.settleTimer);
+        phoneShakeState.settleTimer = setTimeout(commitPhoneShakeRoll, armed ? 340 : 650);
+      }
+    }
+
+    function setPhoneShakeEnabled(enabled, persist = true) {
+      phoneShakeEnabled = enabled;
+      phoneShakeState.gravInit = false;
+      phoneShakeState.lastTime = 0;
+      if (enabled) {
+        window.addEventListener('devicemotion', handleDeviceMotion);
+      } else {
+        window.removeEventListener('devicemotion', handleDeviceMotion);
+        cancelPhoneShake(true);
+      }
+      if (persist && !requiresMotionPermission) {
+        try { localStorage.setItem(PHONE_SHAKE_KEY, enabled ? '1' : '0'); } catch (_) {}
+      }
+      updatePhoneShakeBtnUI();
+      if (gameState) renderGame(false);
+    }
+
+    if (supportsDeviceMotion && isTouchCapableDevice && phoneShakeBtn) {
+      phoneShakeBtn.classList.remove('hidden');
+      updatePhoneShakeBtnUI();
+
+      // Auto-restore on devices that don't require per-session permission (e.g. Android)
+      if (!requiresMotionPermission) {
+        try {
+          if (localStorage.getItem(PHONE_SHAKE_KEY) === '1') {
+            setPhoneShakeEnabled(true, false);
+          }
+        } catch (_) {}
+      }
+
+      phoneShakeBtn.addEventListener('click', async () => {
+        // Unlock Web Audio on user gesture so shake rattle works on mobile Safari
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (_) {}
+
+        if (phoneShakeEnabled) {
+          setPhoneShakeEnabled(false, true);
+          showToast('Phone Shake OFF');
+          return;
+        }
+
+        if (requiresMotionPermission) {
+          if (!window.isSecureContext) {
+            showToast('Phone Shake requires HTTPS on iOS');
+            return;
+          }
+          try {
+            const res = await window.DeviceMotionEvent.requestPermission();
+            if (res !== 'granted') {
+              showToast('Motion sensor permission denied');
+              return;
+            }
+          } catch (_) {
+            showToast('Could not enable motion sensor');
+            return;
+          }
+        }
+
+        setPhoneShakeEnabled(true, true);
+        showToast('📱 Phone Shake ON — shake to roll!');
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && phoneShakeState.active) cancelPhoneShake(true);
+    });
+
     document.getElementById('fullscreenBtn').addEventListener('click', () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
@@ -3964,6 +4288,7 @@
       clearTimeout(bustPauseTimer);
       clearBotEmoteTimers();
       clearDiceCycleTimers();
+      cancelPhoneShake(true);
       hideCupOverlay();
       clearEmoteLayer();
       selectedEmoteTargetId = null;
@@ -3989,6 +4314,7 @@
       clearTimeout(bustPauseTimer);
       clearBotEmoteTimers();
       clearDiceCycleTimers();
+      cancelPhoneShake(true);
       hideCupOverlay();
       clearEmoteLayer();
       selectedEmoteTargetId = null;
