@@ -487,8 +487,46 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
       }
-      .table-frame { border-radius: 24px; padding: 8px; }
-      .table-felt { border-radius: 18px; padding: 10px; }
+      .table-frame { border-radius: 20px; padding: 6px; }
+      .table-felt { border-radius: 15px; padding: 9px 8px 10px; gap: 10px; }
+      header { padding: 8px 10px; gap: 6px; }
+      .brand { gap: 6px; font-size: 0.96rem; flex-shrink: 0; }
+      .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
+      .header-actions { gap: 5px; min-width: 0; }
+      .header-actions .icon-btn { padding: 6px 8px; font-size: 0.78rem; white-space: nowrap; }
+      .pill-badge { font-size: 0.72rem; padding: 4px 8px; white-space: nowrap; }
+      #fullscreenBtn { display: none; }
+      main { padding: 8px 8px 14px; gap: 8px; }
+      .opponents-rail { gap: 6px; }
+      .seat-card { min-width: 0; flex: 1 1 140px; max-width: 100%; padding: 6px 8px; gap: 7px; border-radius: 12px; }
+      .mini-tile { width: 44px; min-height: 54px; padding: 3px 2px 4px; }
+      .mini-tile .tile-num { font-size: 0.96rem; }
+      .mini-tile .tile-worms { min-height: 16px; }
+      .empty-stack { width: 44px; height: 54px; font-size: 0.6rem; }
+      .grill-center-wrap { padding: 8px 7px 9px; border-radius: 14px; }
+      .grill-header { margin-bottom: 6px; }
+      .tile { min-height: 64px; padding: 4px 2px 5px; border-radius: 9px; }
+      .tile-num { font-size: 1.15rem; }
+      .tile-divider { margin: 2px 0; }
+      .tile-worms { min-height: 20px; }
+      .tile-worms svg { width: 15px; height: 15px; }
+      .tile-worms.worms-4 svg { width: 13px; height: 13px; }
+      .dice-table-zone { min-height: 110px; padding: 10px 8px; border-radius: 14px; }
+      .die { width: 52px; height: 52px; border-radius: 12px; }
+      .die .pips { padding: 8px; }
+      .die .pip { width: 8px; height: 8px; }
+      .die.locked-die { width: 38px; height: 38px; border-radius: 9px; }
+      .die.locked-die .pips { padding: 5px; }
+      .die.locked-die .pip { width: 6px; height: 6px; }
+      .bottom-seat-dock { padding: 10px; gap: 9px; border-radius: 14px; }
+      .dock-actions { gap: 6px; }
+      .dock-actions .icon-btn { padding: 8px 10px !important; font-size: 0.78rem; flex: 1 1 auto; justify-content: center; }
+      .dock-actions .btn { padding: 10px 12px; font-size: 0.88rem; }
+      .emote-bar { padding: 7px 9px; gap: 7px; }
+      .emote-btn { width: 32px; height: 32px; font-size: 1.08rem; }
+    }
+    @media (max-width: 480px) {
+      .brand span { display: none; }
     }
 
     /* Pickomino Tile — Bigger, clearer worms */
@@ -1898,6 +1936,7 @@
         lastEvent: 'Roll the 8 dice onto the table!',
         lastEventType: 'info',
         rollSeq: 0,
+        stateVer: 1,
         lastThrow: null, // { vx, vy, hand: boolean }
         log: ['Game started!']
       };
@@ -2293,6 +2332,13 @@
       myName: '',
       hostId: '',
       lobbyPlayers: [],
+      peers: new Set(),
+      processedActionIds: new Set(),
+      localActionSeq: 0,
+      lastHostMsgAt: 0,
+      helloTimer: null,
+      syncTimer: null,
+      actRetryTimer: null,
       sendState: null,
       sendLobby: null,
       sendAct: null,
@@ -2372,15 +2418,19 @@
         window.history.replaceState({}, '', url);
 
         room.onPeerJoin((peerId) => {
+          net.peers.add(peerId);
+          updateRoomPill();
           if (net.isHost) {
             sendLobby({ hostId: myClientId, players: net.lobbyPlayers }, peerId);
             if (gameState) sendState(gameState, peerId);
           } else {
-            sendHello({ name: net.myName, clientId: myClientId }, peerId);
+            sendHello({ name: net.myName, clientId: myClientId, wantState: true }, peerId);
           }
         });
 
         room.onPeerLeave((peerId) => {
+          net.peers.delete(peerId);
+          updateRoomPill();
           const leftClientId = peerToClient.get(peerId) || peerId;
           peerToClient.delete(peerId);
           if (net.isHost) {
@@ -2400,6 +2450,8 @@
 
         onHello((data, peerId) => {
           if (!net.isHost) return;
+          net.peers.add(peerId);
+          updateRoomPill();
           const cid = data?.clientId || peerId;
           peerToClient.set(peerId, cid);
           if (gameState) {
@@ -2419,6 +2471,7 @@
 
         onLobby((data) => {
           if (net.isHost) return;
+          net.lastHostMsgAt = Date.now();
           net.hostId = data.hostId;
           net.lobbyPlayers = data.players || [];
           saveSession();
@@ -2426,7 +2479,19 @@
         });
 
         onState((state) => {
-          if (net.isHost) return;
+          if (net.isHost || !net.active || !state) return;
+          net.lastHostMsgAt = Date.now();
+          clearTimeout(net.actRetryTimer);
+          net.actRetryTimer = null;
+
+          const sameGame = gameState && gameState.players.length === state.players.length;
+          const prevVer = sameGame ? (gameState.stateVer || 0) : -1;
+          const nextVer = state.stateVer || 0;
+          // Ignore duplicate heartbeat states (prevents unnecessary DOM re-render/flicker)
+          if (sameGame && nextVer > 0 && nextVer === prevVer) return;
+          // Ignore stale out-of-order states (allow reset to stateVer === 1 for Play Again)
+          if (sameGame && nextVer > 1 && nextVer < prevVer) return;
+
           const prevSeq = gameState ? gameState.rollSeq : -1;
           gameState = state;
           saveSession();
@@ -2435,10 +2500,31 @@
         });
 
         onAct((action, peerId) => {
-          if (!net.isHost || !gameState) return;
-          const cid = peerToClient.get(peerId) || peerId;
+          if (!net.isHost || !gameState || !action) return;
+          net.peers.add(peerId);
+          const cid = action.clientId || peerToClient.get(peerId) || peerId;
+          if (action.clientId) peerToClient.set(peerId, cid);
+
+          // Dedupe retried actions: re-send latest state without re-executing
+          if (action.actionId && net.processedActionIds.has(action.actionId)) {
+            sendState(gameState, peerId);
+            return;
+          }
+
           const activePlayer = gameState.players[gameState.currentPlayerIdx];
-          if (!activePlayer || activePlayer.id !== cid) return;
+          if (!activePlayer || activePlayer.id !== cid) {
+            // Heal desynced guest with the authoritative current state
+            sendState(gameState, peerId);
+            return;
+          }
+
+          if (action.actionId) {
+            net.processedActionIds.add(action.actionId);
+            if (net.processedActionIds.size > 40) {
+              const first = net.processedActionIds.values().next().value;
+              net.processedActionIds.delete(first);
+            }
+          }
           executeAuthoritativeAction(action);
         });
 
@@ -2485,14 +2571,29 @@
         }
 
         if (!asHost) {
-          const helloLoop = setInterval(() => {
+          net.helloTimer = setInterval(() => {
             if (!net.active || (net.hostId && gameState)) {
-              clearInterval(helloLoop);
+              clearInterval(net.helloTimer);
+              net.helloTimer = null;
               return;
             }
-            sendHello({ name: net.myName, clientId: myClientId });
+            sendHello({ name: net.myName, clientId: myClientId, wantState: true });
           }, 1200);
         }
+
+        // Periodic state heartbeat / auto-resync so dropped mobile packets self-heal
+        net.syncTimer = setInterval(() => {
+          if (!net.active) return;
+          if (net.isHost) {
+            if (gameState && net.sendState && net.peers.size > 0) {
+              net.sendState(gameState);
+            }
+          } else if (net.sendHello) {
+            if (net.peers.size === 0 || (Date.now() - net.lastHostMsgAt > 8000)) {
+              net.sendHello({ name: net.myName, clientId: myClientId, wantState: true });
+            }
+          }
+        }, 4500);
       } catch (err) {
         console.error(err);
         statusEl.textContent = `Could not connect to P2P relays (${err?.message || 'network error'}). Try again.`;
@@ -2510,6 +2611,7 @@
     }
 
     function broadcastState() {
+      if (gameState) gameState.stateVer = (gameState.stateVer || 0) + 1;
       saveSession();
       if (net.active && net.isHost && net.sendState && gameState) {
         net.sendState(gameState);
@@ -2517,16 +2619,29 @@
     }
 
     function leaveOnlineRoom(resetUrl = true, clearStore = true) {
+      clearInterval(net.helloTimer);
+      clearInterval(net.syncTimer);
+      clearTimeout(net.actRetryTimer);
+      net.helloTimer = null;
+      net.syncTimer = null;
+      net.actRetryTimer = null;
       if (net.room) {
         try { net.room.leave(); } catch (_) {}
       }
       peerToClient.clear();
+      net.peers.clear();
+      net.processedActionIds.clear();
       net.active = false;
       net.isHost = false;
       net.room = null;
       net.roomCode = '';
       net.hostId = '';
       net.lobbyPlayers = [];
+      net.sendState = null;
+      net.sendLobby = null;
+      net.sendAct = null;
+      net.sendHello = null;
+      net.sendShake = null;
       net.sendEmote = null;
       if (resetUrl) {
         const url = new URL(window.location.href);
@@ -2542,7 +2657,8 @@
     function updateRoomPill() {
       const pill = document.getElementById('roomPill');
       if (net.active) {
-        pill.textContent = `Room ${net.roomCode} 📋`;
+        const dot = net.peers.size > 0 ? '🟢' : '🟡';
+        pill.textContent = `${dot} ${net.roomCode} 📋`;
         pill.classList.remove('hidden');
       } else {
         pill.classList.add('hidden');
@@ -2577,8 +2693,30 @@
     function dispatchAction(action) {
       if (!gameState || gameState.status !== 'playing') return;
       if (gameState.mode === 'online' && !net.isHost) {
-        if (!isMyTurn()) return;
-        net.sendAct(action);
+        if (!isMyTurn() || !net.sendAct) return;
+        const payload = {
+          ...action,
+          clientId: myClientId,
+          actionId: `${myClientId}-${++net.localActionSeq}-${Date.now()}`
+        };
+        const sentVer = gameState.stateVer || 0;
+        net.sendAct(payload);
+
+        clearTimeout(net.actRetryTimer);
+        let retriesLeft = 3;
+        const retrySend = () => {
+          if (!net.active || net.isHost || !gameState || (gameState.stateVer || 0) !== sentVer) return;
+          if (retriesLeft <= 0) {
+            showToast('Connection hiccup — syncing room…');
+            if (net.sendHello) net.sendHello({ name: net.myName, clientId: myClientId, wantState: true });
+            return;
+          }
+          retriesLeft--;
+          if (net.sendHello) net.sendHello({ name: net.myName, clientId: myClientId, wantState: true });
+          if (net.sendAct) net.sendAct(payload);
+          net.actRetryTimer = setTimeout(retrySend, 1100);
+        };
+        net.actRetryTimer = setTimeout(retrySend, 1100);
         return;
       }
       executeAuthoritativeAction(action);
@@ -3058,7 +3196,9 @@
       document.body.classList.toggle('in-game', which === 'game');
       document.getElementById('lobbyScreen').classList.toggle('hidden', which !== 'lobby');
       document.getElementById('gameScreen').classList.toggle('hidden', which !== 'game');
-      document.getElementById('menuBtn').classList.toggle('hidden', which !== 'game');
+      const menuBtn = document.getElementById('menuBtn');
+      menuBtn.classList.toggle('hidden', which !== 'game');
+      menuBtn.textContent = net.active ? 'Leave' : 'Menu';
       if (which === 'lobby') {
         document.getElementById('gameOverModal').classList.add('hidden');
       }
@@ -4256,9 +4396,24 @@
       });
     }
 
+    function resyncOnlineRoom() {
+      if (!net.active) return;
+      if (net.isHost) {
+        if (gameState && net.sendState) net.sendState(gameState);
+        else if (net.sendLobby) broadcastLobby();
+      } else if (net.sendHello) {
+        net.sendHello({ name: net.myName, clientId: myClientId, wantState: true });
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && phoneShakeState.active) cancelPhoneShake(true);
+      if (document.hidden) {
+        if (phoneShakeState.active) cancelPhoneShake(true);
+      } else {
+        resyncOnlineRoom();
+      }
     });
+    window.addEventListener('online', resyncOnlineRoom);
 
     document.getElementById('fullscreenBtn').addEventListener('click', () => {
       if (!document.fullscreenElement) {
@@ -4284,6 +4439,9 @@
     });
 
     document.getElementById('menuBtn').addEventListener('click', () => {
+      if (net.active && gameState && gameState.status === 'playing') {
+        if (!window.confirm('Leave this online room?')) return;
+      }
       clearTimeout(botTimer);
       clearTimeout(bustPauseTimer);
       clearBotEmoteTimers();
@@ -4293,8 +4451,11 @@
       clearEmoteLayer();
       selectedEmoteTargetId = null;
       gameState = null;
-      if (!net.active) clearSavedSession();
-      else saveSession();
+      if (net.active) {
+        leaveOnlineRoom(true, true);
+      } else {
+        clearSavedSession();
+      }
       showScreen('lobby');
     });
 
@@ -4319,8 +4480,11 @@
       clearEmoteLayer();
       selectedEmoteTargetId = null;
       gameState = null;
-      if (!net.active) clearSavedSession();
-      else saveSession();
+      if (net.active) {
+        leaveOnlineRoom(true, true);
+      } else {
+        clearSavedSession();
+      }
       showScreen('lobby');
     });
 
