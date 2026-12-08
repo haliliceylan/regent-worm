@@ -1,0 +1,1404 @@
+
+.game-regenwormen .table-scene {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+.game-regenwormen .table-frame {
+      position: relative;
+      border-radius: 36px;
+      padding: 12px;
+      background: linear-gradient(145deg, #684128 0%, #442817 45%, #2f1b0e 100%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 225, 185, 0.22),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+    }
+
+.game-regenwormen .table-felt {
+      position: relative;
+      border-radius: 26px;
+      padding: 14px 16px 16px;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(44, 109, 82, 0.96) 0%, rgba(25, 68, 51, 0.98) 58%, rgba(15, 44, 33, 1) 100%);
+      box-shadow:
+        inset 0 0 48px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(255, 232, 180, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+.game-regenwormen .table-felt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+      background-size: 14px 14px;
+    }
+
+.game-regenwormen .table-felt > * { position: relative; z-index: 1; }
+
+.game-regenwormen .opponents-rail {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+.game-regenwormen .seat-card {
+      background: rgba(12, 24, 19, 0.62);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 158px;
+      max-width: 230px;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+
+.game-regenwormen .seat-card.active-turn {
+      border-color: var(--accent);
+      background: rgba(24, 42, 33, 0.85);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+.game-regenwormen .seat-card.stealable {
+      border-color: #ef4444;
+      cursor: pointer;
+      animation: stealPulse 1.25s infinite;
+    }
+
+.game-regenwormen .seat-card.stealable:hover { transform: translateY(-3px) scale(1.02); }
+
+.game-regenwormen .seat-card.can-target { cursor: pointer; }
+
+.game-regenwormen .seat-card.emote-targeted {
+      border-color: rgba(147, 197, 253, 0.85);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.32);
+    }
+
+@keyframes stealPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.75); }
+    }
+
+.game-regenwormen .seat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+.game-regenwormen .seat-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+.game-regenwormen .seat-meta {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+.game-regenwormen .table-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+.game-regenwormen .grill-center-wrap {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(10, 25, 19, 0.38);
+      border: 1px solid rgba(255, 232, 180, 0.16);
+      border-radius: 18px;
+      padding: 12px 12px 13px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+.game-regenwormen .grill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      padding: 0 2px;
+    }
+
+.game-regenwormen .felt-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: rgba(255, 238, 196, 0.72);
+    }
+
+.game-regenwormen .grill-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+@media (max-width: 740px) {
+
+.game-regenwormen .grill-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+.game-regenwormen .table-frame { border-radius: 20px; padding: 6px; }
+
+.game-regenwormen .table-felt { border-radius: 15px; padding: 9px 8px 10px; gap: 10px; }
+
+.game-regenwormen header { padding: 8px 10px; gap: 6px; }
+
+.game-regenwormen .brand { gap: 6px; font-size: 0.96rem; flex-shrink: 0; }
+
+.game-regenwormen .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
+
+.game-regenwormen .header-actions { gap: 5px; min-width: 0; }
+
+.game-regenwormen .header-actions .icon-btn { padding: 6px 8px; font-size: 0.78rem; white-space: nowrap; }
+
+.game-regenwormen .pill-badge { font-size: 0.72rem; padding: 4px 8px; white-space: nowrap; }
+
+.game-regenwormen #fullscreenBtn { display: none; }
+
+.game-regenwormen main { padding: 8px 8px 14px; gap: 8px; }
+
+.game-regenwormen .opponents-rail { gap: 6px; }
+
+.game-regenwormen .seat-card { min-width: 0; flex: 1 1 140px; max-width: 100%; padding: 6px 8px; gap: 7px; border-radius: 12px; }
+
+.game-regenwormen .mini-tile { width: 44px; min-height: 54px; padding: 3px 2px 4px; }
+
+.game-regenwormen .mini-tile .tile-num { font-size: 0.96rem; }
+
+.game-regenwormen .mini-tile .tile-worms { min-height: 16px; }
+
+.game-regenwormen .empty-stack { width: 44px; height: 54px; font-size: 0.6rem; }
+
+.game-regenwormen .grill-center-wrap { padding: 8px 7px 9px; border-radius: 14px; }
+
+.game-regenwormen .grill-header { margin-bottom: 6px; }
+
+.game-regenwormen .tile { min-height: 64px; padding: 4px 2px 5px; border-radius: 9px; }
+
+.game-regenwormen .tile-num { font-size: 1.15rem; }
+
+.game-regenwormen .tile-divider { margin: 2px 0; }
+
+.game-regenwormen .tile-worms { min-height: 20px; }
+
+.game-regenwormen .tile-worms svg { width: 15px; height: 15px; }
+
+.game-regenwormen .tile-worms.worms-4 svg { width: 13px; height: 13px; }
+
+.game-regenwormen .dice-table-zone { min-height: 110px; padding: 10px 8px; border-radius: 14px; }
+
+.game-regenwormen .die { width: 52px; height: 52px; border-radius: 12px; }
+
+.game-regenwormen .die .pips { padding: 8px; }
+
+.game-regenwormen .die .pip { width: 8px; height: 8px; }
+
+.game-regenwormen .die.locked-die { width: 38px; height: 38px; border-radius: 9px; }
+
+.game-regenwormen .die.locked-die .pips { padding: 5px; }
+
+.game-regenwormen .die.locked-die .pip { width: 6px; height: 6px; }
+
+.game-regenwormen .bottom-seat-dock { padding: 10px; gap: 9px; border-radius: 14px; }
+
+.game-regenwormen .dock-actions { gap: 6px; }
+
+.game-regenwormen .dock-actions .icon-btn { padding: 8px 10px !important; font-size: 0.78rem; flex: 1 1 auto; justify-content: center; }
+
+.game-regenwormen .dock-actions .btn { padding: 10px 12px; font-size: 0.88rem; }
+
+.game-regenwormen .emote-bar { padding: 7px 9px; gap: 7px; }
+
+.game-regenwormen .emote-btn { width: 32px; height: 32px; font-size: 1.08rem; }
+
+}
+
+@media (max-width: 480px) {
+
+.game-regenwormen .brand span { display: none; }
+
+}
+
+.game-regenwormen .tile {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf7 0%, #f5ecd8 100%);
+      color: var(--tile-text);
+      border: 2px solid var(--tile-border);
+      border-radius: 12px;
+      padding: 6px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 92px;
+      box-shadow: 0 4px 0 #baa884, 0 7px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, opacity 0.2s;
+      user-select: none;
+    }
+
+.game-regenwormen .tile-num {
+      font-size: 1.48rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+.game-regenwormen .tile-divider {
+      width: 76%;
+      height: 2px;
+      background: rgba(28, 34, 43, 0.16);
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+
+.game-regenwormen .tile-worms {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 30px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+.game-regenwormen .tile-worms.worms-4 {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 0px 2px;
+    }
+
+.game-regenwormen .tile.flipped {
+      background: var(--tile-flipped);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      opacity: 0.62;
+    }
+
+.game-regenwormen .tile.flipped .tile-divider { background: rgba(255, 255, 255, 0.08); }
+
+.game-regenwormen .tile.taken {
+      background: rgba(0, 0, 0, 0.18);
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+      opacity: 0.3;
+    }
+
+.game-regenwormen .tile.claimable {
+      cursor: pointer;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55), 0 4px 0 #059669, 0 10px 20px rgba(16, 185, 129, 0.45);
+      transform: translateY(-5px);
+      animation: pulseGlow 1.4s infinite;
+    }
+
+.game-regenwormen .tile.claimable:hover { transform: translateY(-7px) scale(1.04); }
+
+.game-regenwormen .tile-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+.game-regenwormen .tile-badge.steal { background: #ef4444; }
+
+@keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5), 0 4px 0 #059669, 0 8px 18px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.72), 0 4px 0 #059669, 0 12px 26px rgba(16, 185, 129, 0.6); }
+    }
+
+.game-regenwormen .dice-table-zone {
+      width: 100%;
+      max-width: 780px;
+      min-height: 158px;
+      border-radius: 22px;
+      border: 2px dashed rgba(255, 236, 190, 0.24);
+      background: radial-gradient(ellipse at center, rgba(16, 46, 34, 0.55) 0%, rgba(10, 30, 22, 0.35) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: visible;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+.game-regenwormen .dice-table-zone.shaking {
+      border-color: var(--accent);
+      background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.16) 0%, rgba(10, 30, 22, 0.48) 100%);
+      box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.18);
+    }
+
+.game-regenwormen .cup-grab-handle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      padding: 4px 10px;
+      border-radius: 16px;
+      transition: transform 0.14s ease;
+    }
+
+.game-regenwormen .cup-grab-handle:hover { transform: scale(1.04); }
+
+.game-regenwormen .cup-grab-handle:active { cursor: grabbing; }
+
+.game-regenwormen .cup-grab-mini {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #2a180d 0%, #160c06 62%, #0a0502 100%);
+      border: 6px solid #7a4728;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 5px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(245, 194, 128, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fde68a;
+    }
+
+.game-regenwormen .cup-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+.game-regenwormen .shake-cup-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 0.05s linear;
+    }
+
+.game-regenwormen .shake-cup-wrap.pouring {
+      animation: cupPourOut 0.52s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+
+@keyframes cupPourOut {
+      0% {
+        opacity: 1;
+        transform: translate(var(--cup-x, 0px), var(--cup-y, 0px)) rotate(var(--cup-rot, 0deg)) scale(1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(calc(var(--cup-x, 0px) + var(--pour-dx, 0px)), calc(var(--cup-y, 0px) + var(--pour-dy, -26px))) rotate(calc(var(--cup-rot, 0deg) + var(--pour-tilt, -36deg))) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--cup-x, 0px) - var(--pour-dx, 0px) * 0.6), calc(var(--cup-y, 0px) - var(--pour-dy, -26px) * 1.4)) rotate(calc(var(--cup-rot, 0deg) + var(--pour-tilt, -36deg))) scale(0.72);
+      }
+    }
+
+.game-regenwormen .leather-cup {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 35%, #2a180d 0%, #160c06 62%, #0a0502 100%);
+      border: 8px solid #6b3e22;
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.58),
+        inset 0 8px 18px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(245, 194, 128, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 3px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+.game-regenwormen .leather-cup::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(245, 200, 140, 0.25);
+      pointer-events: none;
+    }
+
+.game-regenwormen .cup-die {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #ffffff 0%, #e9e0cd 100%);
+      border: 1.5px solid #cbbda0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #1c222b;
+      transition: transform 0.06s ease-out;
+    }
+
+.game-regenwormen .cup-die.is-worm {
+      color: #dc2626;
+    }
+
+.game-regenwormen .shake-cup-wrap.cancelling .leather-cup {
+      border-color: #ef4444;
+      opacity: 0.65;
+      filter: grayscale(0.4);
+    }
+
+.game-regenwormen .shake-cup-wrap.cancelling .shake-cup-caption {
+      color: #fca5a5;
+    }
+
+.game-regenwormen .shake-cup-caption {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      letter-spacing: 0.02em;
+    }
+
+.game-regenwormen .shake-cup-sub {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+.game-regenwormen .shake-hint-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: rgba(255, 238, 196, 0.78);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 238, 196, 0.16);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+.game-regenwormen .dice-zone-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+    }
+
+.game-regenwormen .dice-zone-status.bust { color: #fca5a5; }
+
+.game-regenwormen .dice-zone-status.good { color: #6ee7b7; }
+
+.game-regenwormen .rolled-dice-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px 16px;
+      min-height: 76px;
+      width: 100%;
+      perspective: 700px;
+    }
+
+.game-regenwormen .die {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffffff 0%, #ede6d6 100%);
+      color: #1a1f26;
+      border: 2px solid #d4c8ae;
+      box-shadow:
+        0 5px 0 #b3a487,
+        0 10px 18px rgba(0, 0, 0, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transform: translate(var(--land-x, 0px), var(--land-y, 0px)) rotate(var(--land-rot, 0deg));
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease;
+      user-select: none;
+    }
+
+.game-regenwormen .die.selectable { cursor: pointer; }
+
+.game-regenwormen .die.selectable:hover, .game-regenwormen .die.highlight-group {
+      transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 8px)) rotate(0deg) scale(1.1);
+      border-color: var(--accent);
+      box-shadow:
+        0 0 0 3px rgba(245, 158, 11, 0.55),
+        0 6px 0 #c27803,
+        0 14px 24px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+.game-regenwormen .die.disabled-face {
+      background: linear-gradient(145deg, #646c75 0%, #4b525a 100%);
+      border-color: #3d434a;
+      box-shadow: 0 4px 0 #2f343a, 0 6px 10px rgba(0, 0, 0, 0.35);
+      opacity: 0.65;
+      filter: grayscale(1);
+      cursor: not-allowed;
+    }
+
+.game-regenwormen .die.disabled-face .pip {
+      background: #2b3036;
+    }
+
+.game-regenwormen .die.disabled-face .die-worm-val {
+      color: #2b3036;
+    }
+
+.game-regenwormen .die.locked-die {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      transform: none;
+      box-shadow: 0 3px 0 #b3a487, 0 5px 10px rgba(0, 0, 0, 0.32);
+    }
+
+.game-regenwormen .die.throwing {
+      animation: throwFromCup 0.68s cubic-bezier(0.2, 0.88, 0.3, 1.04) var(--delay, 0ms) both;
+    }
+
+@keyframes throwFromCup {
+      0% {
+        opacity: 0;
+        transform: translate(var(--from-x, 0px), var(--from-y, 40px)) scale(0.32) rotate(var(--spin-start, -260deg));
+      }
+      16% {
+        opacity: 1;
+        transform: translate(calc(var(--from-x, 0px) * 0.82), calc(var(--from-y, 40px) * 0.82 - 14px)) scale(0.85) rotate(calc(var(--spin-start, -260deg) * 0.72));
+      }
+      44% {
+        opacity: 1;
+        transform: translate(calc(var(--from-x, 0px) * 0.25 + var(--land-x, 0px)), calc(var(--from-y, 40px) * 0.22 - 26px)) scale(1.14) rotate(calc(var(--spin-start, -260deg) * 0.32));
+      }
+      68% {
+        transform: translate(calc(var(--land-x, 0px) * 1.08), calc(var(--land-y, 0px) + 7px)) scale(0.95) rotate(calc(var(--land-rot, 0deg) + 22deg));
+      }
+      84% {
+        transform: translate(var(--land-x, 0px), calc(var(--land-y, 0px) - 6px)) scale(1.03) rotate(calc(var(--land-rot, 0deg) - 7deg));
+      }
+      100% {
+        opacity: 1;
+        transform: translate(var(--land-x, 0px), var(--land-y, 0px)) scale(1) rotate(var(--land-rot, 0deg));
+      }
+    }
+
+.game-regenwormen .pips {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+
+.game-regenwormen .die.locked-die .pips { padding: 7px; }
+
+.game-regenwormen .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1b2028;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+.game-regenwormen .die.locked-die .pip { width: 7px; height: 7px; }
+
+.game-regenwormen .die-worm-val {
+      position: absolute;
+      bottom: 2px;
+      right: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #b91c1c;
+    }
+
+.game-regenwormen .bottom-seat-dock {
+      background: rgba(11, 24, 18, 0.72);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+    }
+
+.game-regenwormen .bottom-seat-dock.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+@media (max-width: 820px) {
+
+.game-regenwormen .bottom-seat-dock {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+}
+
+.game-regenwormen .my-seat-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+.game-regenwormen .kept-tray {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+.game-regenwormen .kept-tray-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+.game-regenwormen .hud-chip {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+.game-regenwormen .hud-chip.ok { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+
+.game-regenwormen .hud-chip.warn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+
+.game-regenwormen .kept-dice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      min-height: 50px;
+    }
+
+.game-regenwormen .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+@media (max-width: 820px) {
+
+.game-regenwormen .dock-actions { justify-content: stretch; }
+
+.game-regenwormen .dock-actions .btn { flex: 1; }
+
+}
+
+.game-regenwormen .p-stack-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+.game-regenwormen .mini-tile {
+      width: 56px;
+      min-height: 70px;
+      padding: 4px 3px 5px;
+    }
+
+.game-regenwormen .mini-tile .tile-num { font-size: 1.18rem; }
+
+.game-regenwormen .mini-tile .tile-worms { min-height: 22px; }
+
+.game-regenwormen .stack-count {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+.game-regenwormen .empty-stack {
+      width: 56px;
+      height: 70px;
+      border-radius: 11px;
+      border: 2px dashed rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+    }
+
+.game-regenwormen .emote-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+.game-regenwormen .emote-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      animation: emoteBubblePop 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+
+.game-regenwormen .emote-bubble .emote-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+.game-regenwormen .emote-bubble.taunt {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: linear-gradient(135deg, rgba(30, 20, 12, 0.96), rgba(15, 23, 42, 0.96));
+    }
+
+@keyframes emoteBubblePop {
+      0% { opacity: 0; transform: translate(-50%, -65%) scale(0.45); }
+      12% { opacity: 1; transform: translate(-50%, -108%) scale(1.08); }
+      20% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -108%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -132%) scale(0.88); }
+    }
+
+.game-regenwormen .flying-emote {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      will-change: transform, opacity;
+      z-index: 42;
+    }
+
+.game-regenwormen .emote-impact {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      animation: emoteImpactPop 0.9s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+      z-index: 41;
+    }
+
+@keyframes emoteImpactPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75) rotate(-10deg); }
+      30% { opacity: 1; transform: translate(-50%, -62%) scale(1.38) rotate(10deg); }
+      60% { opacity: 1; transform: translate(-50%, -55%) scale(1.05) rotate(-4deg); }
+      100% { opacity: 0; transform: translate(-50%, -95%) scale(0.85) rotate(0deg); }
+    }
+
+.game-regenwormen .player-emote-popover {
+      position: absolute;
+      z-index: 48;
+      width: 296px;
+      max-width: calc(100% - 20px);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: popoverIn 0.14s ease-out;
+    }
+
+@keyframes popoverIn {
+      from { opacity: 0; transform: translate(-50%, -6px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+.game-regenwormen .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+.game-regenwormen .popover-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+.game-regenwormen .popover-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+.game-regenwormen .popover-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+.game-regenwormen .popover-grid .emote-btn {
+      width: 100%;
+      height: 34px;
+      font-size: 1.18rem;
+    }
+
+.game-regenwormen .popover-custom-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+.game-regenwormen .popover-custom-row input {
+      padding: 5px 9px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      flex: 1;
+    }
+
+.game-regenwormen .popover-custom-row button {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+.game-regenwormen .quick-reply-pill {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 46;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      animation: fadeUp 0.18s ease-out;
+    }
+
+.game-regenwormen .quick-reply-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fca5a5;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+.game-regenwormen .quick-reply-pill .emote-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 1.05rem;
+      border-radius: 8px;
+    }
+
+.game-regenwormen .emote-bar {
+      background: rgba(15, 20, 26, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+.game-regenwormen .emote-buttons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+.game-regenwormen .emote-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+.game-regenwormen .emote-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(245, 158, 11, 0.55);
+      transform: translateY(-2px) scale(1.08);
+    }
+
+.game-regenwormen .emote-btn:active { transform: scale(0.92); }
+
+.game-regenwormen .emote-targets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+.game-regenwormen .emote-target-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+.game-regenwormen .target-pill {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+.game-regenwormen .target-pill:hover { color: var(--text); background: rgba(255, 255, 255, 0.13); }
+
+.game-regenwormen .target-pill.active {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: rgba(96, 165, 250, 0.7);
+      color: #dbeafe;
+    }
+
+.game-regenwormen .bottom-utility-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+.game-regenwormen .log-bar {
+      background: rgba(15, 20, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-height: 68px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+@media (min-width: 741px) {
+
+.game-regenwormen {
+        height: 100dvh;
+        width: 100vw;
+        overflow: hidden;
+      }
+
+.game-regenwormen header {
+        padding: 6px 16px;
+        flex-shrink: 0;
+      }
+
+.game-regenwormen .brand { font-size: 1rem; }
+
+.game-regenwormen .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
+
+.game-regenwormen main {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        max-width: none;
+        padding: 6px 10px 8px;
+        overflow: hidden;
+      }
+
+.game-regenwormen .table-scene {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        gap: 6px;
+      }
+
+.game-regenwormen .table-frame {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 7px;
+        border-radius: 20px;
+      }
+
+.game-regenwormen .table-felt {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        padding: clamp(8px, 1.3dvh, 16px) clamp(12px, 1.6vw, 24px);
+        gap: clamp(6px, 1.1dvh, 14px);
+        border-radius: 14px;
+        justify-content: space-between;
+      }
+
+.game-regenwormen .opponents-rail {
+        flex-shrink: 0;
+        width: 100%;
+        gap: 8px;
+      }
+
+.game-regenwormen .seat-card {
+        padding: 7px 11px;
+        flex: 0 1 auto;
+        min-width: 160px;
+        max-width: 240px;
+      }
+
+.game-regenwormen .table-center {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        gap: clamp(10px, 1.8dvh, 20px);
+        justify-content: center;
+      }
+
+.game-regenwormen .grill-center-wrap {
+        width: 100%;
+        max-width: 780px;
+        padding: 10px 12px;
+        flex-shrink: 0;
+      }
+
+.game-regenwormen .grill-header {
+        margin-bottom: 7px;
+      }
+
+.game-regenwormen .grill-grid {
+        gap: 7px;
+      }
+
+.game-regenwormen .tile {
+        min-height: clamp(72px, 11dvh, 102px);
+        padding: 6px 4px 7px;
+        border-radius: 11px;
+      }
+
+.game-regenwormen .tile-num {
+        font-size: clamp(1.15rem, 2.1dvh, 1.45rem);
+      }
+
+.game-regenwormen .tile-divider {
+        margin: 3px 0;
+      }
+
+.game-regenwormen .tile-worms {
+        min-height: 24px;
+      }
+
+.game-regenwormen .tile-worms svg {
+        width: clamp(15px, 2.2dvh, 22px);
+        height: clamp(15px, 2.2dvh, 22px);
+      }
+
+.game-regenwormen .tile-worms.worms-4 svg {
+        width: clamp(13px, 1.8dvh, 18px);
+        height: clamp(13px, 1.8dvh, 18px);
+      }
+
+.game-regenwormen .dice-table-zone {
+        flex: 1;
+        min-height: 110px;
+        max-height: 240px;
+        width: 100%;
+        max-width: 920px;
+        padding: 12px 18px;
+        gap: 8px;
+      }
+
+.game-regenwormen .rolled-dice-stage {
+        min-height: 68px;
+        gap: 12px 16px;
+      }
+
+.game-regenwormen .bottom-seat-dock {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 10px 14px;
+        gap: 12px;
+        border-radius: 14px;
+      }
+
+.game-regenwormen .kept-dice-row {
+        min-height: 46px;
+      }
+
+.game-regenwormen .bottom-utility-row {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+.game-regenwormen .emote-bar {
+        padding: 8px 12px;
+        gap: 10px;
+        align-content: center;
+      }
+
+.game-regenwormen .emote-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.2rem;
+      }
+
+.game-regenwormen .log-bar {
+        min-height: 76px;
+        max-height: 96px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        gap: 4px;
+        justify-content: flex-start;
+      }
+
+}
+
+@media (min-width: 1100px) {
+
+.game-regenwormen .grill-center-wrap {
+        max-width: 1480px;
+        padding: 10px 14px 12px;
+      }
+
+.game-regenwormen .grill-grid {
+        grid-template-columns: repeat(16, minmax(0, 1fr));
+        gap: clamp(5px, 0.55vw, 9px);
+      }
+
+.game-regenwormen .tile {
+        min-height: clamp(86px, 12.5dvh, 114px);
+        padding: 6px 3px 7px;
+      }
+
+.game-regenwormen .tile-num {
+        font-size: clamp(1.15rem, 1.55vw, 1.48rem);
+      }
+
+.game-regenwormen .tile-worms svg {
+        width: clamp(14px, 1.5vw, 22px);
+        height: clamp(14px, 1.5vw, 22px);
+      }
+
+.game-regenwormen .tile-worms.worms-4 svg {
+        width: clamp(12px, 1.25vw, 18px);
+        height: clamp(12px, 1.25vw, 18px);
+      }
+
+.game-regenwormen .dice-table-zone {
+        max-width: 980px;
+      }
+
+}
+
+@media (min-width: 741px) and (max-height: 820px) {
+
+.game-regenwormen .mini-tile {
+        width: 46px;
+        min-height: 56px;
+        padding: 3px 2px 4px;
+      }
+
+.game-regenwormen .mini-tile .tile-num { font-size: 1rem; }
+
+.game-regenwormen .mini-tile .tile-worms { min-height: 16px; }
+
+.game-regenwormen .empty-stack { width: 46px; height: 56px; font-size: 0.62rem; }
+
+.game-regenwormen .die { width: 54px; height: 54px; border-radius: 12px; }
+
+.game-regenwormen .die .pips { padding: 8px; }
+
+.game-regenwormen .die .pip { width: 8px; height: 8px; }
+
+.game-regenwormen .die.locked-die { width: 40px; height: 40px; border-radius: 9px; }
+
+.game-regenwormen .die.locked-die .pips { padding: 5px; }
+
+.game-regenwormen .die.locked-die .pip { width: 6px; height: 6px; }
+
+.game-regenwormen .cup-grab-mini { width: 62px; height: 62px; border-width: 5px; }
+
+.game-regenwormen .dock-actions .btn { padding: 9px 14px; font-size: 0.88rem; }
+
+.game-regenwormen .emote-btn { width: 32px; height: 32px; font-size: 1.08rem; }
+
+.game-regenwormen .log-bar { min-height: 56px; max-height: 68px; padding: 6px 12px; font-size: 0.8rem; }
+
+}
+
+@media (min-width: 741px) and (max-height: 680px) {
+
+.game-regenwormen .table-felt { padding: 7px 11px; gap: 6px; }
+
+.game-regenwormen .grill-center-wrap { padding: 6px 8px; }
+
+.game-regenwormen .tile { min-height: 48px; }
+
+.game-regenwormen .dice-table-zone { min-height: 76px; padding: 6px 10px; }
+
+.game-regenwormen .die { width: 46px; height: 46px; }
+
+.game-regenwormen .die svg { max-width: 72%; max-height: 72%; }
+
+.game-regenwormen .die.locked-die { width: 34px; height: 34px; }
+
+}
+
+.game-regenwormen .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 14, 0.78);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+.game-regenwormen .modal {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+.game-regenwormen .modal h2 { font-size: 1.35rem; font-weight: 900; }
+
+.game-regenwormen .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: var(--text-muted); font-size: 0.92rem; line-height: 1.45; }
+
+.game-regenwormen .modal li strong { color: var(--text); }
+
+.game-regenwormen .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+    }
+
+.game-regenwormen .podium-row.winner {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+.game-regenwormen .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.2s ease-out;
+    }
+
+@keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
